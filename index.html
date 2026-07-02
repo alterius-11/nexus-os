@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus OS — Билим берүү порталы</title>
+  <!-- Google Fonts + Font Awesome (иконотека) -->
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-deep:   #0a1628;
+      --blue-mid:    #0d2147;
+      --blue-main:   #1557e0;
+      --blue-bright: #2d7aff;
+      --blue-glow:   #5b9dff;
+      --blue-light:  #e8f0ff;
+      --white:       #ffffff;
+      --gray-soft:   #f0f4ff;
+      --text-dark:   #0d1b3e;
+      --text-mid:    #3a4d73;
+      --accent:      #00cfff;
+      --accent2:     #ff6b35;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--white);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ─── CANVAS BACKGROUND (частицы) ───────────────────── */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── NAVBAR ───────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 48px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(21, 87, 224, 0.12);
+      transition: all 0.3s ease;
+    }
+
+    nav.scrolled {
+      padding: 10px 48px;
+      box-shadow: 0 4px 30px rgba(21,87,224,0.12);
+    }
+
+    .nav-logo {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--blue-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo span {
+      display: inline-block;
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--blue-main), var(--accent));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-mid);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 7px 14px;
+      border-radius: 20px;
+      transition: all 0.25s ease;
+      border: 1.5px solid transparent;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue-main);
+      border-color: var(--blue-bright);
+      background: var(--blue-light);
+    }
+
+    /* ─── HERO (обновлённая: текст + анимация) ─────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 48px 80px;
+      overflow: hidden;
+      background: linear-gradient(170deg, #eef3ff 0%, #ffffff 55%, #e0ecff 100%);
+      z-index: 1;
+    }
+
+    /* Плавающие орбы */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.35;
+      animation: float-orb 8s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    .orb1 { width: 420px; height: 420px; background: var(--blue-bright); top: -80px; left: -100px; }
+    .orb2 { width: 300px; height: 300px; background: var(--accent); bottom: 10%; right: -80px; }
+    .orb3 { width: 220px; height: 220px; background: var(--blue-main); top: 40%; left: 5%; }
+
+    @keyframes float-orb {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(21,87,224,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(21,87,224,0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+    }
+
+    /* Две колонки: текст + анимация */
+    .hero-container {
+      position: relative;
+      z-index: 2;
+      max-width: 1300px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .hero-text {
+      flex: 1.2;
+      min-width: 280px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--blue-main), var(--accent));
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      padding: 6px 18px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+      animation: fade-down 0.8s ease both;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      color: var(--blue-deep);
+      animation: fade-up 1s ease 0.2s both;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--blue-main) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 400;
+      color: var(--text-mid);
+      max-width: 580px;
+      margin: 20px 0 0;
+      line-height: 1.7;
+      animation: fade-up 1s ease 0.4s both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 44px;
+      animation: fade-up 1s ease 0.6s both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--blue-main), var(--blue-bright));
+      color: #fff;
+      font-weight: 700;
+      padding: 14px 32px;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: 0.3s;
+      box-shadow: 0 8px 30px rgba(21,87,224,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(21,87,224,0.5); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--blue-main);
+      font-weight: 700;
+      padding: 14px 32px;
+      border-radius: 50px;
+      text-decoration: none;
+      border: 2px solid var(--blue-main);
+      transition: 0.3s;
+    }
+    .btn-secondary:hover { background: var(--blue-light); transform: translateY(-3px); }
+
+    /* ─── АНИМАЦИЯ С ИКОНКАМИ (орбита) ────────────────── */
+    .hero-animation {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .orbit-wrapper {
+      position: relative;
+      width: 380px;
+      height: 380px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Пунктирные кольца */
+    .orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.8px dashed rgba(21,87,224,0.25);
+      animation: spin 20s linear infinite;
+    }
+    .ring-outer { width: 340px; height: 340px; }
+    .ring-inner { 
+      width: 240px; height: 240px; 
+      animation-duration: 14s; 
+      animation-direction: reverse; 
+    }
+
+    /* Центральный блок (NEXUS OS внутри круга) */
+    .orbit-center {
+      width: 150px;
+      height: 150px;
+      background: var(--white);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 24px 48px -12px rgba(13,31,51,0.2);
+      z-index: 2;
+      border: 2px solid rgba(21,87,224,0.15);
+      backdrop-filter: blur(2px);
+      transition: all 0.3s;
+    }
+    .orbit-center i { font-size: 3rem; color: var(--blue-main); }
+    .orbit-center span { 
+      font-size: 0.75rem; 
+      font-weight: 800; 
+      color: var(--blue-mid); 
+      letter-spacing: 0.1rem; 
+      margin-top: 0.6rem; 
+    }
+
+    /* Летающие иконки (ос, которые крутятся) */
+    .orbit-dot {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+      font-size: 1.8rem;
+      z-index: 3;
+      transition: transform 0.2s ease;
+      border: 1px solid rgba(21,87,224,0.2);
+    }
+    .orbit-dot:hover { transform: scale(1.12); background: #ffffff; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: fade-up 1s ease 1.2s both;
+      z-index: 2;
+    }
+    .scroll-hint span {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      color: var(--text-mid);
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .scroll-mouse {
+      width: 22px; height: 36px;
+      border: 2px solid var(--blue-main);
+      border-radius: 11px;
+      position: relative;
+    }
+    .scroll-mouse::after {
+      content: '';
+      position: absolute;
+      top: 5px; left: 50%;
+      transform: translateX(-50%);
+      width: 3px; height: 7px;
+      background: var(--blue-main);
+      border-radius: 2px;
+      animation: scroll-down 1.5s ease-in-out infinite;
+    }
+    @keyframes scroll-down {
+      0%   { opacity: 1; top: 5px; }
+      100% { opacity: 0; top: 18px; }
+    }
+
+    /* ─── ОСТАЛЬНЫЕ СЕКЦИИ (статистика, about, модули) ─── */
+    #stats {
+      position: relative;
+      z-index: 2;
+      background: var(--blue-deep);
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      flex: 1;
+      min-width: 160px;
+      text-align: center;
+      padding: 16px 24px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s ease;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item.visible { opacity: 1; transform: translateY(0); }
+    .stat-num {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--blue-glow), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 1.5px;
+      font-family: 'Share Tech Mono', monospace;
+      margin-top: 4px;
+    }
+
+    #about {
+      padding: 100px 48px;
+      background: var(--white);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      color: var(--blue-main);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      color: var(--blue-deep);
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      line-height: 1.8;
+      max-width: 680px;
+      margin-bottom: 48px;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+    }
+    .about-card {
+      background: var(--gray-soft);
+      border-radius: 20px;
+      padding: 32px 28px;
+      border: 1.5px solid rgba(21,87,224,0.08);
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .about-card.visible { opacity: 1; transform: translateY(0); }
+    .about-card:hover { border-color: var(--blue-bright); transform: translateY(-6px); box-shadow: 0 12px 40px rgba(21,87,224,0.12); }
+    .card-icon { font-size: 2.2rem; margin-bottom: 16px; }
+    .card-title { font-weight: 700; margin-bottom: 8px; }
+    .card-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.6; }
+
+    #modules {
+      background: linear-gradient(180deg, var(--gray-soft) 0%, var(--white) 100%);
+      padding: 100px 48px;
+    }
+    .modules-inner { max-width: 1200px; margin: 0 auto; }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+      margin-top: 56px;
+    }
+    .module-card {
+      background: var(--white);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1.5px solid rgba(21,87,224,0.1);
+      transition: all 0.35s ease;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    .module-card.visible { opacity: 1; transform: translateY(0); }
+    .module-card:hover { border-color: var(--blue-bright); box-shadow: 0 20px 60px rgba(21,87,224,0.15); transform: translateY(-8px); }
+    .module-banner { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+    .banner-1 { background: linear-gradient(135deg, #0d2147, #1557e0); }
+    .banner-2 { background: linear-gradient(135deg, #0a2a1a, #1a7a4a); }
+    .banner-3 { background: linear-gradient(135deg, #1a0d2e, #6b3cc7); }
+    .banner-4 { background: linear-gradient(135deg, #1a1000, #c87a00); }
+    .banner-5 { background: linear-gradient(135deg, #001a2e, #006bb5); }
+    .banner-6 { background: linear-gradient(135deg, #1a0000, #c02020); }
+    .banner-7 { background: linear-gradient(135deg, #00142e, #0066cc); }
+    .module-body { padding: 28px 28px 32px; flex: 1; display: flex; flex-direction: column; }
+    .module-cat { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; letter-spacing: 2.5px; color: var(--blue-main); margin-bottom: 8px; }
+    .module-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 10px; }
+    .module-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.65; flex: 1; }
+    .module-footer { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(21,87,224,0.08); }
+    .module-pages { font-size: 0.72rem; font-family: monospace; color: var(--text-mid); }
+    .module-arrow { width: 34px; height: 34px; background: var(--blue-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--blue-main); transition: 0.25s; }
+    .module-card:hover .module-arrow { background: var(--blue-main); color: #fff; }
+
+    #install {
+      background: var(--blue-deep);
+      padding: 100px 48px;
+      position: relative;
+    }
+    #install::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .install-inner { position: relative; max-width: 1200px; margin: 0 auto; }
+    #install .section-tag  { color: var(--accent); }
+    #install .section-title { color: #fff; }
+    #install .section-desc  { color: rgba(255,255,255,0.6); }
+    .win-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 48px;
+    }
+    .win-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .win-card.visible { opacity: 1; transform: translateY(0); }
+    .win-card:hover { background: rgba(45,122,255,0.15); border-color: var(--blue-bright); transform: translateY(-6px); }
+    .win-logo { font-size: 2.8rem; margin-bottom: 14px; }
+    .win-version { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .win-status { display: inline-block; font-size: 0.68rem; font-family: monospace; padding: 3px 10px; border-radius: 12px; margin-bottom: 10px; }
+    .status-eol  { background: rgba(255,80,80,0.2); color: #ff8080; }
+    .status-ok   { background: rgba(0,200,100,0.2); color: #40e090; }
+    .win-note { font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+    footer {
+      background: #06101f;
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+      padding: 40px 24px;
+      font-size: 0.82rem;
+      font-family: 'Share Tech Mono', monospace;
+      position: relative;
+      z-index: 2;
+    }
+    footer strong { color: var(--blue-glow); }
+
+    @keyframes fade-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fade-down { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      #hero { padding: 80px 20px 60px; }
+      .hero-container { flex-direction: column; text-align: center; }
+      .hero-subtitle { margin-left: auto; margin-right: auto; }
+      .hero-cta { justify-content: center; }
+      .orbit-wrapper { width: 280px; height: 280px; }
+      .ring-outer { width: 260px; height: 260px; }
+      .ring-inner { width: 180px; height: 180px; }
+      .orbit-center { width: 110px; height: 110px; }
+      .orbit-center i { font-size: 2rem; }
+      .orbit-dot { width: 42px; height: 42px; font-size: 1.3rem; }
+      #about, #modules, #install { padding: 60px 20px; }
+      #stats { padding: 30px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav id="navbar">
+  <a href="#" class="nav-logo"><span>⌘</span> NEXUS<span style="font-weight:400;">OS</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Доолбоор</a></li>
+    <li><a href="#modules">Бөлүмдөр</a></li>
+    <li><a href="#install">Орнотуу</a></li>
+  </ul>
+</nav>
+
+<!-- HERO секция с анимацией (текст + крутящиеся иконки) -->
+<section id="hero">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="hero-container">
+    <!-- Левая часть: текст и кнопки -->
+    <div class="hero-text">
+      <div class="hero-badge">// ОС БИЛИМ БАЗАСЫ</div>
+      <h1 class="hero-title">NEXUS<br><span class="highlight">OS</span></h1>
+      <p class="hero-subtitle">
+        Операциондук системалар жөнүндө баары — негиздерден баштап орнотууга чейін.<br>
+        Түшүнүктүү, түзүмдүү жана ар бир колдонуучу үчүн.
+      </p>
+      <div class="hero-cta">
+        <a href="#modules" class="btn-secondary">📚 Бардык бөлүмдөр</a>
+        <a href="#install" class="btn-primary">💿 Орнотуу нускамалары</a>
+      </div>
+    </div>
+
+    <!-- Правая часть: анимация (кольца и иконки ОС) -->
+    <div class="hero-animation">
+      <div class="orbit-wrapper">
+        <div class="orbit-ring ring-outer"></div>
+        <div class="orbit-ring ring-inner"></div>
+        <div class="orbit-center">
+          <i class="fas fa-microchip"></i>
+          <span>NEXUS OS</span>
+        </div>
+        <!-- Сюда динамически добавятся иконки (Windows, Linux, Android, macOS) через JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-mouse"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<div id="stats">
+  <div class="stat-item"><div class="stat-num">10+</div><div class="stat-label">БАРАКЧА</div></div>
+  <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">ПОПУЛЯРДУУ ОС</div></div>
+  <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">ОРНОТУУ КУРАЛЫ</div></div>
+  <div class="stat-item"><div class="stat-num">60+</div><div class="stat-label">ЖЫЛДЫК ТАРЫХ</div></div>
+</div>
+
+<div id="about">
+  <p class="section-tag">// ДООЛБООР ЖӨНҮНДӨ</p>
+  <h2 class="section-title">Nexus OS деген эмне?</h2>
+  <p class="section-desc">Бул операциондук системаларды нөлдөн баштап түшүнүүнү  үчүн түзүлгөн билим берүүчү сайт. Бул жерден сиз ОС тарыхын, иштөө принциптерин, популярдуу системалардын салыштыруусун жана Windows тутумун орнотуу боюнча кадам-кадам көрсөтмөлөрдү таба аласыз.</p>
+  <div class="about-grid">
+    <div class="about-card"><div class="card-icon">💡</div><div class="card-title">Татаал нерсени жөнөкөй тилде</div><div class="card-desc">Ядролор, процесстер жана файлдык системалар тууралуу ашыкча терминдерсиз.</div></div>
+    <div class="about-card"><div class="card-icon">🕰️</div><div class="card-title">Тарых жана фактылар</div><div class="card-desc">1960-жылдардан бүгүнкү күнгө чейинки хронология: UNIX, Windows, macOS, Linux, iOS, Android.</div></div>
+    <div class="about-card"><div class="card-icon">⚙️</div><div class="card-title">ОС кантип иштейт</div><div class="card-desc">Жүктөө процесстери, эстутумду башкаруу жана тапшырма пландоочу.</div></div>
+    <div class="about-card"><div class="card-icon">🛠️</div><div class="card-title">Windows орнотуу</div><div class="card-desc">Системалык талаптар жана Ventoy менен Win 7, 8.1, 10, 11 нускамалары.</div></div>
+  </div>
+</div>
+
+<section id="modules">
+  <div class="modules-inner">
+    <p class="section-tag">// САЙТТЫН БӨЛҮМДӨРҮ</p>
+    <h2 class="section-title">Үйрөнүү үчүн теманы тандаңыз</h2>
+    <div class="modules-grid">
+      <a href="OC-информация/1-what-os.html" class="module-card"><div class="module-banner banner-1">🖥️</div><div class="module-body"><div class="module-cat">ОС-маалымат · 1-сабак</div><div class="module-name">Операциондук система деген эмне?</div><div class="module-desc">Аныктамасы, ОСтун ролу, негизги функциялары — ресурстарды, файлдарды жана процесстерди башкаруу.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+      <a href="OC-информация/2-history.html" class="module-card"><div class="module-banner banner-2">📜</div><div class="module-body"><div class="module-cat">ОС-маалымат · 2-сабак</div><div class="module-name">Операциондук системалардын тарыхы</div><div class="module-desc">1960-жылдардан баштап UNIX, Windows, macOS, Linux, iOS жана Android. Хронология, негиздөөчүлөр.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+      <a href="OC-информация/4-work.html" class="module-card"><div class="module-banner banner-3">⚙️</div><div class="module-body"><div class="module-cat">ОС-маалымат · 3-сабак</div><div class="module-name">Операциондук система кантип иштейт?</div><div class="module-desc">Жүктөө процесси, ядро, тапшырмаларды пландоочу, эстутумду жана түзүлүштөрдү башкаруу.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+      <a href="сравнение/table.html" class="module-card"><div class="module-banner banner-4">📊</div><div class="module-body"><div class="module-cat">Салыштыруу</div><div class="module-name">ОС салыштыруу: таблица</div><div class="module-desc">Windows vs macOS vs Linux vs iOS vs Android — мүнөздөмөлөрү, артыкчылыктары.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+      <a href="установка/1-win7.html" class="module-card"><div class="module-banner banner-5">💿</div><div class="module-body"><div class="module-cat">Орнотуу · Windows 7</div><div class="module-name">Windows 7 орнотуу</div><div class="module-desc">⚠️ Расмий колдоо токтотулган. Талаптар, жүктөөчү USB (Ventoy) түзүү жана кадам-кадам.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+      <a href="установка/2-win8.1.html" class="module-card"><div class="module-banner banner-6">💿</div><div class="module-body"><div class="module-cat">Орнотуу · Windows 8.1</div><div class="module-name">Windows 8.1 орнотуу</div><div class="module-desc">⚠️ Колдоо токтотулган. Win 7ден айырмачылыктары, системалык талаптар, кадам-кадам.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+      <a href="установка/3-win10.html" class="module-card"><div class="module-banner banner-7">💿</div><div class="module-body"><div class="module-cat">Орнотуу · Windows 10 ✅</div><div class="module-name">Windows 10 орнотуу</div><div class="module-desc">✅ Жигердүү колдоого алынат. Минималдуу талаптар, Ventoy, BIOS/UEFI.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+      <a href="установка/4-win11.html" class="module-card"><div class="module-banner" style="background: linear-gradient(135deg,#0a1a36,#1e5bbf);">💿</div><div class="module-body"><div class="module-cat">Орнотуу · Windows 11 ✅</div><div class="module-name">Windows 11 орнотуу</div><div class="module-desc">✅ Актуалдуу версия. TPM 2.0, Secure Boot, CPU талаптары, орнотуу процесси.</div><div class="module-footer"><span class="module-pages"></span><div class="module-arrow">→</div></div></div></a>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="install-inner">
+    <p class="section-tag">// ОРНОТУУ БӨЛҮМҮ</p>
+    <h2 class="section-title">Windows орнотуу — тез тандоо</h2>
+    <p class="section-desc">Windows версиясын тандап, толук нускаманы алыңыз: талаптар, Ventoy аркылуу жүктөөчү USB түзүү жана кадам-кадам орнотуу.</p>
+    <div class="win-cards">
+      <a href="установка/1-win7.html" class="win-card"><div class="win-logo">🪟</div><div class="win-version">Windows 7</div><span class="win-status status-eol">EOL · 2020</span><p class="win-note">Колдоо токтотулган. Маалымат алуу үчүн гана.</p></a>
+      <a href="установка/2-win8.1.html" class="win-card"><div class="win-logo">🪟</div><div class="win-version">Windows 8.1</div><span class="win-status status-eol">EOL · 2023</span><p class="win-note">Колдоо токтотулган.</p></a>
+      <a href="установка/3-win10.html" class="win-card"><div class="win-logo">🪟</div><div class="win-version">Windows 10</div><span class="win-status status-ok">ЖИГЕРДҮҮ</span><p class="win-note">Сунушталат. Колдоо 2025-жылга чейин+.</p></a>
+      <a href="установка/4-win11.html" class="win-card"><div class="win-logo">🪟</div><div class="win-version">Windows 11</div><span class="win-status status-ok">АКТУАЛДУУ</span><p class="win-note">Microsoft'тун акыркы версиясы. TPM 2.0 талап кылынат.</p></a>
+    </div>
+  </div>
+</section>
+
+
+
+<script>
+  /* ── Частицы на фоне (canvas) ───────────────────────── */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  function resizeCanvas() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  class Particle {
+    constructor() { this.reset(); }
+    reset() { this.x = Math.random() * W; this.y = Math.random() * H; this.vx = (Math.random() - 0.5) * 0.4; this.vy = (Math.random() - 0.5) * 0.4; this.r = Math.random() * 2 + 1; this.a = Math.random() * 0.4 + 0.1; }
+    update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset(); }
+    draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(21,87,224,${this.a})`; ctx.fill(); }
+  }
+  for (let i = 0; i < 70; i++) particles.push(new Particle());
+  function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 130) {
+          ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(21,87,224,${0.1 * (1 - dist/130)})`; ctx.lineWidth = 1; ctx.stroke();
+        }
+      }
+    }
+  }
+  function animateParticles() { ctx.clearRect(0, 0, W, H); particles.forEach(p => { p.update(); p.draw(); }); drawLines(); requestAnimationFrame(animateParticles); }
+  animateParticles();
+
+  /* ── АНИМАЦИЯ ОРБИТЫ (летающие иконки ОС) ───────────── */
+  const orbitWrapper = document.querySelector('.orbit-wrapper');
+  // Список иконок и цвета (Windows, Linux, Android, macOS)
+  const orbitIcons = [
+    { icon: 'fab fa-windows', color: '#2e7eb0' },
+    { icon: 'fab fa-linux',   color: '#e87333' },
+    { icon: 'fab fa-android', color: '#a4c639' },
+    { icon: 'fab fa-apple',   color: '#555555' }
+  ];
+  // Создаём DOM-элементы иконок
+  orbitIcons.forEach(() => {
+    const dot = document.createElement('div');
+    dot.className = 'orbit-dot';
+    orbitWrapper.appendChild(dot);
+  });
+  // Обновляем иконки и цвета
+  const dots = document.querySelectorAll('.orbit-dot');
+  dots.forEach((dot, idx) => {
+    dot.innerHTML = `<i class="${orbitIcons[idx].icon}" style="color:${orbitIcons[idx].color}; font-size: 1.6rem;"></i>`;
+  });
+
+  let angleOffset = 0;
+  const radius = 150; // радиус орбиты (от центра)
+  function updateOrbitPositions() {
+    angleOffset += 0.006;
+    dots.forEach((dot, i) => {
+      const angle = angleOffset + (i / orbitIcons.length) * Math.PI * 2;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      dot.style.left = `calc(50% + ${x}px - 26px)`;
+      dot.style.top  = `calc(50% + ${y}px - 26px)`;
+    });
+    requestAnimationFrame(updateOrbitPositions);
+  }
+  updateOrbitPositions();
+
+  /* ── Navbar scroll effect ───────────────────────────── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 40); });
+
+  /* ── Scroll reveal (анимация появления блоков) ──────── */
+  const revealItems = document.querySelectorAll('.about-card, .module-card, .win-card, .stat-item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if(entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+  }, { threshold: 0.1 });
+  revealItems.forEach((el, i) => { el.dataset.delay = i * 80; observer.observe(el); });
+  
+  // Сразу даём visible первым стат-элементам, чтобы они не ждали
+  setTimeout(() => { document.querySelectorAll('.stat-item').forEach(el => el.classList.add('visible')); }, 200);
+</script>
+</body>
+</html>

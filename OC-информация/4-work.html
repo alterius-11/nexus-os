@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nexus OS — Операциондук система кантип иштейт?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue-deep: #0d3557;
+            --blue-mid:  #1d6fa0;
+            --blue-light:#2e9fd8;
+            --sky:       #c8e9fa;
+            --foam:      #e8f5fd;
+            --white:     #ffffff;
+            --text-dark: #0d2236;
+            --text-mid:  #2a4a65;
+            --accent:    #f0a500;
+            --accent2:   #00c4a3;
+            --shadow:    0 24px 60px -12px rgba(13,53,87,0.18);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #ffffff;
+            color: var(--text-dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        #bg-canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+
+        .page-wrap {
+            position: relative; z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.2rem 4rem;
+        }
+
+        /* TOP NAV */
+        .top-nav-home { margin-bottom: 1.5rem; display: flex; justify-content: flex-start; }
+        .btn-home-top {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(2px);
+            padding: .65rem 1.3rem;
+            border-radius: 60px;
+            font-weight: 700; font-size: .9rem;
+            color: var(--blue-deep);
+            text-decoration: none;
+            border: 1px solid rgba(29,111,160,0.25);
+            box-shadow: 0 4px 14px rgba(13,53,87,.08);
+            font-family: 'Nunito', sans-serif;
+        }
+        .btn-home-top i { font-size: 1rem; color: var(--blue-mid); }
+        .btn-home-top:hover { background: white; border-color: var(--blue-light); }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 60%, var(--blue-light) 100%);
+            border-radius: 32px;
+            padding: 3.5rem 3rem 3rem;
+            color: white;
+            margin-bottom: 2.5rem;
+            position: relative; overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .hero::before {
+            content:''; position:absolute; inset:0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+        }
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800; line-height: 1.15;
+            margin-bottom: .8rem;
+        }
+        .hero p {
+            font-size: 1.08rem; opacity: 1; color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,.15);
+            font-weight: 500; max-width: 620px;
+            letter-spacing: .01em;
+        }
+        .hero-icon {
+            position:absolute; right:2.5rem; bottom:2rem;
+            font-size: 7rem; opacity: .08;
+        }
+
+        /* CARDS */
+        .card {
+            background: rgba(255,255,255,.92);
+            backdrop-filter: blur(6px);
+            border-radius: 28px;
+            padding: 2.2rem 2.4rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px -8px rgba(13,53,87,.10);
+            border: 1.5px solid rgba(46,159,216,.10);
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.55rem; font-weight: 800;
+            color: var(--blue-deep);
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 1.3rem;
+        }
+        .section-title .icon-wrap {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--blue-mid), var(--blue-light));
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.1rem; flex-shrink: 0;
+            box-shadow: 0 6px 16px -4px rgba(29,111,160,.4);
+        }
+
+        p { color: var(--text-mid); margin-bottom: 1.1rem; }
+        p:last-child { margin-bottom: 0; }
+
+        .highlight {
+            background: linear-gradient(135deg, #e8f5fd 0%, #f0faff 100%);
+            border-left: 5px solid var(--blue-light);
+            border-radius: 0 20px 20px 0;
+            padding: 1.3rem 1.5rem;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+        .highlight::before {
+            content: '"'; font-family: Georgia, serif;
+            font-size: 5rem; color: var(--blue-light);
+            opacity: .2; position: absolute;
+            top: -10px; left: 10px; line-height: 1;
+        }
+        .highlight strong { color: var(--blue-deep); }
+
+        .info-box {
+            background: linear-gradient(135deg, #e2f5e8, #f0fdf5);
+            border-left: 5px solid var(--accent2);
+            border-radius: 0 20px 20px 0;
+            padding: 1.3rem 1.5rem; margin: 1.5rem 0;
+        }
+        .info-box strong { color: #007a65; }
+
+        .warn-box {
+            background: linear-gradient(135deg, #fff8e1, #fffde7);
+            border-left: 5px solid var(--accent);
+            border-radius: 0 20px 20px 0;
+            padding: 1.3rem 1.5rem; margin: 1.5rem 0;
+        }
+        .warn-box strong { color: #b37400; }
+
+        /* ── BOOT ANIMATION (СОХРАНЯЕМ) ── */
+        .boot-container {
+            width: 100%;
+            background: #0a1628;
+            border-radius: 28px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 50px rgba(13,33,71,.35);
+            border: 1px solid rgba(45,122,255,.2);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .power-btn-wrapper { margin-bottom: 40px; }
+        .power-btn {
+            width: 90px; height: 90px; border-radius: 50%;
+            background: #1e293b; border: 3px solid #ef4444;
+            color: #ef4444; font-size: 2.5rem; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px rgba(239,68,68,.3);
+            transition: all .4s ease; outline: none;
+            font-family: inherit;
+        }
+        .power-btn:hover { transform: scale(1.05); box-shadow: 0 0 35px rgba(239,68,68,.6); }
+        .power-btn.pc-on {
+            border-color: #10b981; color: #10b981;
+            box-shadow: 0 0 35px rgba(16,185,129,.7); background: #064e3b;
+        }
+        .power-hint {
+            margin-top: 15px; font-size: .75rem; color: #94a3b8;
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+        .boot-timeline {
+            display: flex; justify-content: space-between;
+            position: relative; margin-top: 20px; gap: 15px;
+        }
+        .boot-timeline::before {
+            content: ''; position: absolute; top: 45px; left: 5%; width: 90%;
+            height: 4px; background: #1e293b; z-index: 1;
+        }
+        .boot-progress-bar {
+            position: absolute; top: 45px; left: 5%; width: 0%; height: 4px;
+            background: linear-gradient(90deg,#00cfff,#2d7aff); z-index: 1;
+            transition: width .3s linear; box-shadow: 0 0 10px #00cfff;
+        }
+        .step-box {
+            position: relative; z-index: 2; flex: 1; min-width: 140px;
+            background: #111827; border: 2px solid #1e293b;
+            border-radius: 16px; padding: 20px 12px;
+            color: rgba(255,255,255,.25); transition: all .4s ease;
+        }
+        .step-box .step-icon {
+            font-size: 2rem; margin-bottom: 10px;
+            filter: grayscale(100%); opacity: .3; transition: all .4s ease;
+        }
+        .step-box h3 { font-size: .95rem; margin-bottom: 8px; font-weight: 700; color: inherit; }
+        .step-text {
+            font-size: .75rem; line-height: 1.45;
+            color: rgba(255,255,255,.85); opacity: 0;
+            max-height: 0; overflow: hidden;
+            transition: opacity .5s ease, max-height .5s ease;
+            margin-top: 0; text-align: left;
+        }
+        .step-box.active-step {
+            color: #ffffff; border-color: #00cfff;
+            box-shadow: 0 0 25px rgba(0,207,255,.4); transform: translateY(-8px);
+        }
+        .step-box.passed-step { border-color: #2d7aff; color: #ffffff; }
+        .step-box.active-step .step-text,
+        .step-box.passed-step .step-text { opacity: 1; max-height: 150px; margin-top: 8px; }
+        .step-box.active-step .step-icon,
+        .step-box.passed-step .step-icon { filter: grayscale(0%); opacity: 1; }
+        .boot-terminal {
+            background: #020617; border-radius: 12px; padding: 15px;
+            margin-top: 30px; font-family: 'Share Tech Mono', 'Courier New', monospace;
+            text-align: left; border-left: 4px solid #ef4444;
+            color: #94a3b8; font-size: .88rem; letter-spacing: .5px;
+            transition: border-color .3s, color .3s;
+        }
+        .boot-terminal.log-active { border-left-color: #00cfff; color: #00cfff; }
+
+        /* ── НОВЫЕ СТИЛИ: ИНТЕРАКТИВНЫЙ КОМПЬЮТЕР ── */
+        .interactive-pc-section {
+            background: #0a1628;
+            border-radius: 28px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 50px rgba(13,33,71,.35);
+            border: 1px solid rgba(45,122,255,.15);
+        }
+        .interactive-pc-section .section-title {
+            color: #e2f0ff;
+        }
+        .interactive-pc-section .section-title .icon-wrap {
+            background: linear-gradient(135deg, #1a4a8a, #2d7aff);
+        }
+        .interactive-pc-section p { color: #94a3b8; }
+
+        /* Монитор */
+        .monitor-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            margin: 1.5rem 0;
+        }
+        .monitor {
+            width: 420px; max-width: 100%;
+            background: #0d1b2e;
+            border: 3px solid #1e3a5f;
+            border-radius: 16px 16px 4px 4px;
+            padding: 12px;
+            box-shadow: 0 0 40px rgba(0,100,255,.15), inset 0 0 60px rgba(0,0,0,.4);
+            position: relative;
+        }
+        .monitor-screen {
+            width: 100%; aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            cursor: none;
+        }
+        .monitor-stand {
+            width: 60px; height: 25px;
+            background: linear-gradient(180deg, #1a2e4a, #0d1b2e);
+            margin: 0 auto;
+            border-radius: 0 0 8px 8px;
+        }
+        .monitor-base {
+            width: 120px; height: 10px;
+            background: linear-gradient(180deg, #1a2e4a, #131d2e);
+            margin: 0 auto;
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* Экран компьютера */
+        .desktop-bg {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0a1628 0%, #0d2244 50%, #0a1628 100%);
+            position: absolute; top:0; left:0;
+        }
+        .desktop-taskbar {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 28px;
+            background: rgba(13,30,60,.9);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(45,122,255,.2);
+            display: flex; align-items: center;
+            padding: 0 8px; gap: 6px;
+            font-size: 9px; color: #94a3b8;
+        }
+        .taskbar-start {
+            width: 22px; height: 18px;
+            background: linear-gradient(135deg, #1d6fa0, #2e9fd8);
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; cursor: pointer;
+        }
+        .taskbar-clock {
+            margin-left: auto; font-size: 8px; color: #7a99cc;
+        }
+        .taskbar-app {
+            padding: 2px 6px; border-radius: 3px;
+            background: rgba(45,122,255,.15);
+            border: 1px solid rgba(45,122,255,.2);
+            font-size: 8px; cursor: pointer;
+            transition: background .2s;
+        }
+        .taskbar-app.active-app { background: rgba(45,122,255,.35); }
+
+        /* Иконки на рабочем столе */
+        .desktop-icons {
+            position: absolute; top: 10px; left: 10px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .desktop-icon {
+            display: flex; flex-direction: column; align-items: center;
+            width: 44px; cursor: pointer;
+            padding: 4px; border-radius: 6px;
+            transition: background .2s;
+        }
+        .desktop-icon:hover { background: rgba(45,122,255,.2); }
+        .desktop-icon.icon-selected { background: rgba(45,122,255,.35); }
+        .desktop-icon .di-img { font-size: 20px; margin-bottom: 2px; }
+        .desktop-icon .di-label { font-size: 7px; color: #e2f0ff; text-align: center; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+
+        /* Окно программы */
+        .app-window {
+            position: absolute;
+            background: #0d1b2e;
+            border: 1px solid rgba(45,122,255,.4);
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,.6);
+            display: none;
+            overflow: hidden;
+            z-index: 10;
+        }
+        .app-window.win-open { display: block; }
+        .window-titlebar {
+            background: linear-gradient(90deg, #0d2244, #1a3a6a);
+            padding: 5px 8px;
+            display: flex; align-items: center; gap: 5px;
+            border-bottom: 1px solid rgba(45,122,255,.2);
+        }
+        .win-btn { width: 8px; height: 8px; border-radius: 50%; }
+        .win-close { background: #ef4444; }
+        .win-min { background: #f59e0b; }
+        .win-max { background: #10b981; }
+        .window-title-text { font-size: 8px; color: #94a3b8; margin-left: 4px; }
+        .window-body { padding: 8px; }
+
+        /* Браузер */
+        .browser-win { top: 15px; left: 55px; width: 200px; height: 120px; }
+        .browser-url { 
+            background: rgba(255,255,255,.06); border-radius: 3px; 
+            padding: 3px 6px; font-size: 7px; color: #7a99cc;
+            margin-bottom: 6px;
+        }
+        .browser-content { 
+            background: rgba(255,255,255,.04); border-radius: 3px;
+            padding: 5px; height: 60px; font-size: 6px; color: #94a3b8;
+            overflow: hidden;
+        }
+
+        /* Текстовый редактор */
+        .notepad-win { top: 20px; left: 60px; width: 200px; height: 110px; }
+        .notepad-content {
+            background: rgba(255,255,255,.04); 
+            height: 70px; padding: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 7px; color: #c8e9fa;
+            overflow: hidden; position: relative;
+        }
+        .notepad-cursor {
+            display: inline-block; width: 1px; height: 10px;
+            background: #00cfff; vertical-align: middle;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        /* Курсор мыши */
+        .mouse-cursor {
+            position: absolute;
+            width: 14px; height: 14px;
+            pointer-events: none;
+            z-index: 100;
+            transition: none;
+        }
+        .mouse-cursor svg { width: 100%; height: 100%; }
+        .cursor-click-ring {
+            position: absolute; top: -5px; left: -5px;
+            width: 24px; height: 24px;
+            border: 2px solid #00cfff;
+            border-radius: 50%;
+            opacity: 0;
+            transform: scale(0);
+            transition: none;
+        }
+        .cursor-click-ring.clicked {
+            animation: clickRing .4s ease-out;
+        }
+        @keyframes clickRing {
+            0% { opacity:1; transform: scale(0); }
+            100% { opacity:0; transform: scale(1.5); }
+        }
+
+        /* Текст объяснения */
+        .action-explain {
+            position: absolute; top: 8px; right: 8px;
+            background: rgba(0,207,255,.12);
+            border: 1px solid rgba(0,207,255,.25);
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 7px; color: #00cfff;
+            max-width: 100px; text-align: center;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .action-explain.visible { opacity: 1; }
+
+        /* Кнопки сценариев */
+        .scenario-buttons {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            margin-top: 1.5rem; justify-content: center;
+        }
+        .scenario-btn {
+            background: rgba(29,111,160,.15);
+            border: 1.5px solid rgba(46,159,216,.3);
+            color: #c8e9fa;
+            padding: .65rem 1.3rem;
+            border-radius: 50px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700; font-size: .88rem;
+            cursor: pointer;
+            transition: all .25s;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .scenario-btn:hover { background: rgba(46,159,216,.3); border-color: #2e9fd8; transform: translateY(-2px); }
+        .scenario-btn.active-scenario { background: rgba(0,207,255,.2); border-color: #00cfff; color: #fff; }
+
+        /* Объяснение внизу */
+        .explanation-box {
+            background: #020617;
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin-top: 1.5rem;
+            border-left: 4px solid #2d7aff;
+            font-family: 'Courier New', monospace;
+            font-size: .82rem;
+            color: #94a3b8;
+            min-height: 60px;
+            transition: all .3s;
+        }
+        .explanation-box .exp-title {
+            color: #00cfff; font-weight: 700;
+            margin-bottom: 6px; font-size: .88rem;
+        }
+        .explanation-box .exp-steps {
+            display: flex; flex-direction: column; gap: 4px;
+            margin-top: 8px;
+        }
+        .explanation-box .exp-step {
+            display: flex; align-items: flex-start; gap: 8px;
+            opacity: 0; transform: translateX(-10px);
+            transition: opacity .4s, transform .4s;
+        }
+        .explanation-box .exp-step.show { opacity: 1; transform: translateX(0); }
+        .exp-step-num {
+            background: rgba(45,122,255,.3);
+            border: 1px solid rgba(45,122,255,.4);
+            border-radius: 4px; padding: 0 5px;
+            font-size: .72rem; color: #2d7aff; flex-shrink: 0;
+        }
+        .exp-step-text { color: #c8e9fa; font-size: .78rem; line-height: 1.4; }
+
+        /* ── LAYER DIAGRAM (ОС СЛОИ) ── */
+        .layer-diagram { margin: 1.8rem 0; }
+        .layer {
+            border-radius: 16px; padding: 1rem 1.5rem;
+            margin-bottom: .6rem;
+            display: flex; align-items: center; gap: 1rem;
+            position: relative; transition: transform .2s;
+            cursor: default;
+        }
+        .layer:hover { transform: translateX(6px); }
+        .layer-1 { background: linear-gradient(90deg,#0d3557,#1d6fa0); color: white; }
+        .layer-2 { background: linear-gradient(90deg,#1d6fa0,#2e9fd8); color: white; }
+        .layer-3 { background: linear-gradient(90deg,#2e9fd8,#4db8e8); color: white; }
+        .layer-4 { background: linear-gradient(90deg,#4db8e8,#7ccfee); color: #0d2236; }
+        .layer-5 { background: linear-gradient(90deg,#c8e9fa,#e8f5fd); color: #0d2236; border: 1.5px solid rgba(46,159,216,.2); }
+        .layer-icon { font-size: 1.6rem; flex-shrink: 0; }
+        .layer-name { font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; }
+        .layer-desc { font-size:.85rem; opacity:.85; }
+        .layer-arrow { position:absolute; right:1.2rem; top:50%; transform:translateY(-50%); font-size:1.1rem; opacity:.4; }
+
+        /* ── KERNEL GRID ── */
+        .kernel-grid {
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+            gap:1rem; margin-top:1.5rem;
+        }
+        .kernel-item {
+            background: linear-gradient(135deg,#e8f5fd,#f5fbff);
+            border-radius:20px; padding:1.4rem 1.2rem;
+            border:1.5px solid rgba(46,159,216,.15);
+            text-align:center; transition: transform .2s, box-shadow .2s;
+            cursor: default;
+        }
+        .kernel-item:hover { transform:translateY(-4px); box-shadow:0 10px 28px -8px rgba(13,53,87,.18); }
+        .kernel-item .ki-icon { font-size:2.2rem; margin-bottom:.7rem; }
+        .kernel-item .ki-name { font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; color:var(--blue-deep); margin-bottom:.4rem; }
+        .kernel-item .ki-desc { font-size:.82rem; color:var(--text-mid); line-height:1.5; }
+
+        /* ── PROCESS TABLE ── */
+        .proc-table { width:100%; border-collapse:collapse; margin-top:1.2rem; }
+        .proc-table th {
+            background: linear-gradient(90deg,var(--blue-deep),var(--blue-mid));
+            color:white; padding:.75rem 1rem;
+            font-family:'Syne',sans-serif; font-weight:800;
+            font-size:.88rem; text-align:left;
+        }
+        .proc-table th:first-child { border-radius:14px 0 0 0; }
+        .proc-table th:last-child  { border-radius:0 14px 0 0; }
+        .proc-table td { padding:.7rem 1rem; border-bottom:1px solid rgba(46,159,216,.1); font-size:.9rem; color:var(--text-mid); }
+        .proc-table tr:last-child td { border-bottom:none; }
+        .proc-table tr:nth-child(even) td { background:rgba(200,233,250,.15); }
+        .proc-table strong { color:var(--blue-deep); }
+        .badge { display:inline-block; padding:.15rem .7rem; border-radius:20px; font-size:.75rem; font-weight:700; }
+        .badge-run  { background:#d4edda; color:#155724; }
+        .badge-wait { background:#fff3cd; color:#856404; }
+        .badge-stop { background:#f8d7da; color:#721c24; }
+
+        /* ── FEAT LIST ── */
+        .feat-list { list-style: none; margin: 0; }
+        .feat-list li { padding: .65rem 0; border-bottom: 1px dashed rgba(46,159,216,.2); display: flex; gap: .9rem; align-items: flex-start; color: var(--text-mid); }
+        .feat-list li:last-child { border-bottom: none; }
+        .feat-list .dot { width: 9px; height: 9px; background: var(--blue-light); border-radius: 50%; margin-top: .55rem; flex-shrink: 0; }
+        .feat-list strong { color: var(--blue-deep); }
+
+        /* ── STAT CHIPS ── */
+        .stat-row { display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
+        .stat-chip {
+            background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+            border-radius: 18px; padding: 1.2rem 1.6rem;
+            text-align: center; flex: 1; min-width: 120px;
+            box-shadow: 0 6px 20px -6px rgba(13,53,87,.12);
+            border: 1.5px solid rgba(46,159,216,.12);
+        }
+        .stat-chip .num {
+            font-family:'Syne',sans-serif; font-size:1.9rem; font-weight:800;
+            background: linear-gradient(135deg, var(--blue-mid), var(--blue-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stat-chip .label { font-size:.78rem; color:var(--text-mid); font-weight:600; margin-top:.2rem; }
+
+        /* ── PROGRESS BARS ── */
+        .bar-wrap { margin-bottom:1rem; }
+        .bar-label { display:flex; justify-content:space-between; margin-bottom:.35rem; font-size:.85rem; font-weight:700; color:var(--blue-deep); }
+        .bar-track { background:#e8f0f8; border-radius:50px; height:10px; overflow:hidden; }
+        .bar-fill { height:100%; border-radius:50px; background:linear-gradient(90deg,var(--blue-mid),var(--blue-light)); }
+
+        /* ── BOOT STEPS ── */
+        .boot-timeline-steps {
+            display: flex; justify-content: space-between; gap: 1rem;
+            margin: 1.5rem 0 1rem; flex-wrap: wrap;
+        }
+        .boot-step-card {
+            flex: 1; min-width: 180px;
+            background: linear-gradient(145deg, #ffffff, #f5faff);
+            border-radius: 20px; padding: 1.2rem 0.8rem;
+            text-align: center; box-shadow: 0 6px 18px rgba(13,53,87,.08);
+            border: 1px solid rgba(46,159,216,.15); transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .boot-step-card:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(13,53,87,.12); border-color: var(--blue-light); }
+        .step-number {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+            color: white; font-size: 1.4rem; font-weight: 800;
+            border-radius: 30px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 12px auto; box-shadow: 0 6px 12px rgba(13,53,87,.2);
+        }
+        .boot-step-card h4 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--blue-deep); margin-bottom: 6px; }
+        .boot-step-card p { font-size: 0.85rem; color: var(--text-mid); margin-bottom: 0; line-height: 1.5; }
+
+        /* ── SCHEDULER ANIMATION ── */
+        .scheduler-viz {
+            background: #0a1628;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(45,122,255,.2);
+        }
+        .scheduler-title { color: #94a3b8; font-size: .8rem; margin-bottom: 1rem; text-align: center; }
+        .cpu-bar-wrap {
+            display: flex; height: 32px; border-radius: 8px; overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: 0 0 20px rgba(0,207,255,.1);
+        }
+        .cpu-slice {
+            display: flex; align-items: center; justify-content: center;
+            font-size: .65rem; font-weight: 700; color: white;
+            transition: flex .5s ease;
+            flex-shrink: 0;
+        }
+        .slice-browser  { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+        .slice-music    { background: linear-gradient(90deg, #10b981, #059669); }
+        .slice-file     { background: linear-gradient(90deg, #f59e0b, #d97706); }
+        .slice-os       { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+        .slice-idle     { background: #1e293b; color: #475569; }
+
+        .process-legend {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+        }
+        .legend-item {
+            display: flex; align-items: center; gap: 5px;
+            font-size: .72rem; color: #94a3b8;
+        }
+        .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+        /* ── KEYBOARD ANIMATION ── */
+        .keyboard-viz {
+            background: #0a1628;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(45,122,255,.2);
+        }
+        .kb-title { color: #94a3b8; font-size: .8rem; margin-bottom: 1rem; text-align: center; }
+        .kb-flow {
+            display: flex; align-items: center; justify-content: center;
+            flex-wrap: wrap; gap: 6px;
+        }
+        .kb-node {
+            background: #111827; border: 1px solid #1e3a5f;
+            border-radius: 8px; padding: 6px 10px;
+            font-size: .72rem; color: #94a3b8; text-align: center;
+            min-width: 70px;
+            transition: all .3s;
+        }
+        .kb-node.active-node {
+            border-color: #00cfff;
+            color: #00cfff;
+            box-shadow: 0 0 15px rgba(0,207,255,.3);
+            background: rgba(0,207,255,.06);
+        }
+        .kb-arrow { color: #2d7aff; font-size: 1.1rem; }
+        .kb-key {
+            display: inline-block;
+            background: #1e293b; border: 2px solid #334155;
+            border-bottom: 4px solid #1e293b;
+            border-radius: 5px; padding: 3px 8px;
+            font-size: .78rem; color: #e2f0ff;
+            font-weight: 700; transition: all .2s;
+        }
+        .kb-key.pressed {
+            border-bottom-width: 2px;
+            transform: translateY(2px);
+            background: rgba(0,207,255,.15);
+            border-color: #00cfff;
+            color: #00cfff;
+        }
+        .kb-row { display: flex; gap: 4px; justify-content: center; margin-bottom: 4px; }
+
+        /* ── WHO USES / WHERE ── */
+        .who-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:1.1rem; margin-top:1.5rem; }
+        .who-card { background:rgba(255,255,255,.92); border-radius:20px; padding:1.4rem 1.2rem; border:1.5px solid rgba(46,159,216,.12); text-align:center; box-shadow:0 6px 20px -6px rgba(13,53,87,.1); transition: transform .2s; }
+        .who-card:hover { transform:translateY(-3px); }
+        .who-icon { font-size:2.4rem; margin-bottom:.7rem; }
+        .who-name { font-family:'Syne',sans-serif; font-size:.95rem; font-weight:800; color:var(--blue-deep); margin-bottom:.4rem; }
+        .who-desc { font-size:.82rem; color:var(--text-mid); line-height:1.5; }
+
+        .where-list { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.2rem; }
+        .where-tag {
+            background: linear-gradient(135deg,var(--blue-deep),var(--blue-mid));
+            color:white; border-radius:30px;
+            padding:.4rem 1.1rem; font-size:.88rem; font-weight:700;
+            display:flex; align-items:center; gap:.4rem;
+            box-shadow:0 4px 12px -4px rgba(13,53,87,.3);
+        }
+
+        /* ── OS EXTRA GRID ── */
+        .os-extra-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap:1.2rem; margin-top:1.5rem; }
+        .os-extra-card { border-radius:20px; padding:1.5rem 1.4rem; border:2px solid transparent; cursor:default; transition: transform .2s; }
+        .os-extra-card:hover { transform: translateY(-4px); }
+        .os-e-haiku    { background:linear-gradient(135deg,#2d7aff,#1a4aaa); color:white; box-shadow:0 10px 28px -8px rgba(45,122,255,.4); }
+        .os-e-freebsd  { background:linear-gradient(135deg,#c0392b,#e74c3c); color:white; box-shadow:0 10px 28px -8px rgba(192,57,43,.4); }
+        .os-e-chromeos { background:linear-gradient(135deg,#1a73e8,#34a853); color:white; box-shadow:0 10px 28px -8px rgba(26,115,232,.4); }
+        .os-e-fuchsia  { background:linear-gradient(135deg,#8b44ab,#c94dad); color:white; box-shadow:0 10px 28px -8px rgba(139,68,171,.4); }
+        .os-e-rtos     { background:linear-gradient(135deg,#e67e22,#f39c12); color:white; box-shadow:0 10px 28px -8px rgba(230,126,34,.4); }
+        .os-e-solaris  { background:linear-gradient(135deg,#2c3e50,#4a6fa5); color:white; box-shadow:0 10px 28px -8px rgba(44,62,80,.4); }
+        .os-extra-card .oe-logo { font-size:2.4rem; margin-bottom:.7rem; display:block; }
+        .os-extra-card h3 { font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:800; margin-bottom:.2rem; }
+        .os-extra-card .oe-badge { display:inline-block; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,.3); border-radius:30px; padding:.18rem .8rem; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.8rem; }
+        .os-extra-card p { color:rgba(255,255,255,.88); font-size:.88rem; margin-bottom:.7rem; }
+        .os-use-tags { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.5rem; }
+        .os-use-tag { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28); border-radius:20px; padding:.16rem .7rem; font-size:.75rem; font-weight:600; }
+
+        /* ── POPULAR BANNER ── */
+        .popular-banner {
+            background: linear-gradient(135deg,var(--blue-deep) 0%,#1a5b8a 50%,var(--blue-mid) 100%);
+            border-radius: 28px; padding:2.2rem 2.5rem;
+            color:white; display:flex; gap:1.5rem; align-items:center;
+            box-shadow:var(--shadow); margin-top:2rem;
+            position:relative; overflow:hidden;
+        }
+        .popular-banner::before { content:''; position:absolute; right:-40px; top:-40px; width:220px; height:220px; background:rgba(255,255,255,.06); border-radius:50%; }
+        .popular-icon { font-size:3.5rem; flex-shrink:0; filter:drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+        .popular-banner h3 { font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; margin-bottom:.5rem; }
+        .popular-banner p  { color:rgba(255,255,255,.85); margin-bottom:0; font-size:.95rem; }
+
+        /* ── BUTTONS ── */
+        .btn-home {
+            display:inline-flex; align-items:center; gap:.8rem;
+            background:linear-gradient(135deg,var(--blue-deep),var(--blue-mid));
+            color:white; padding:.9rem 2.2rem;
+            border-radius:50px; text-decoration:none;
+            font-weight:700; font-size:1rem;
+            box-shadow:0 8px 24px -6px rgba(13,53,87,.4);
+        }
+
+        /* ── MEMORY VIZ ── */
+        .memory-viz {
+            display: flex; gap: 6px;
+            margin: 1.2rem 0; flex-wrap: wrap;
+        }
+        .mem-block {
+            border-radius: 8px; padding: 8px 6px;
+            font-size: .7rem; font-weight: 700;
+            text-align: center; min-width: 60px;
+            flex: 1;
+        }
+        .mem-os { background: linear-gradient(135deg,#0d3557,#1d6fa0); color: white; }
+        .mem-app1 { background: linear-gradient(135deg,#065f46,#10b981); color: white; }
+        .mem-app2 { background: linear-gradient(135deg,#78350f,#f59e0b); color: white; }
+        .mem-app3 { background: linear-gradient(135deg,#4c1d95,#8b5cf6); color: white; }
+        .mem-free { background: #1e293b; color: #475569; border: 1px dashed #334155; }
+        .mem-label { font-size: .65rem; margin-top: 3px; opacity: .8; }
+
+        /* ── INTERRUPT FLOW ── */
+        .interrupt-flow {
+            display: flex; align-items: stretch; gap: 0;
+            margin: 1.5rem 0; flex-wrap: wrap;
+            border-radius: 16px; overflow: hidden;
+        }
+        .if-step {
+            flex: 1; min-width: 100px;
+            padding: 12px 10px;
+            text-align: center;
+            font-size: .75rem; font-weight: 700;
+            position: relative;
+        }
+        .if-step:not(:last-child)::after {
+            content: '→';
+            position: absolute; right: -8px; top: 50%; transform: translateY(-50%);
+            color: white; font-size: 1rem; z-index: 5;
+        }
+        .if-1 { background: #1e293b; color: #94a3b8; }
+        .if-2 { background: #1a3a6a; color: #93c5fd; }
+        .if-3 { background: #1a4a8a; color: #60a5fa; }
+        .if-4 { background: #1d6fa0; color: #bfdbfe; }
+        .if-5 { background: #2e9fd8; color: white; }
+        .if-icon { font-size: 1.2rem; margin-bottom: 4px; }
+
+        @media(max-width:700px){
+            .hero{ padding:2.2rem 1.5rem; }
+            .card{ padding:1.5rem 1.3rem; }
+            .popular-banner{ flex-direction:column; gap:1rem; }
+            .stat-row{ flex-direction:column; }
+            .os-extra-grid{ grid-template-columns:1fr; }
+            .kernel-grid{ grid-template-columns:1fr 1fr; }
+            .boot-timeline::before, .boot-progress-bar { display: none; }
+            .boot-timeline { flex-direction: column; }
+            .step-box { width: 100%; }
+            .boot-timeline-steps { flex-direction: column; }
+            .interrupt-flow { flex-direction: column; }
+            .if-step:not(:last-child)::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -12px; transform: translateX(-50%); }
+            .monitor { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="page-wrap">
+
+    <!-- КНОПКА ДОМОЙ -->
+    <div class="top-nav-home">
+        <a href="../index.html" class="btn-home-top">
+            <i class="fas fa-home"></i>
+            <span>Башкы бет</span>
+        </a>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-meta">
+            <span class="sep">·</span>
+        </div>
+        <h1>Операциондук система кантип иштейт?</h1>
+        <p>Кубат баскычтан жумушчу столго чейин, клавиатурадан экранга чейин — ОСтун ичинде эмне болуп жатат? Толук анимациялар менен!</p>
+        <i class="fas fa-cogs hero-icon"></i>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         BOOT ANIMATION (СОХРАНЕНА ОРИГИНАЛЬНАЯ)
+    ════════════════════════════════════════════════════ -->
+    <div class="boot-container">
+        <div class="power-btn-wrapper">
+            <button class="power-btn" id="pc-power-trigger" onclick="handlePowerButtonClick()">&#x23FB;</button>
+            <div class="power-hint" id="power-hint">КҮЙГҮЗҮҮ ҮЧҮН КЫЗЫЛ БАСКЫЧТЫ БАСЫҢЫЗ</div>
+        </div>
+        <div class="boot-timeline">
+            <div class="boot-progress-bar" id="boot-progress-bar"></div>
+            <div class="step-box" id="boot-step-1">
+                <div class="step-icon">⚡</div>
+                <h3>1. Ток берүү</h3>
+                <div class="step-text">Энелик платага ток келет. Процессор эң биринчи кичинекей программаны — <strong>BIOS / UEFI</strong> ишке киргизет.</div>
+            </div>
+            <div class="step-box" id="boot-step-2">
+                <div class="step-icon">🔍</div>
+                <h3>2. POST Текшерүү</h3>
+                <div class="step-text">BIOS компьютердин жабдыктарын (ОЗУ, видеокарта, диск) текшерет. Баары жарай турган болсо, кыска "пик" үнү угулат.</div>
+            </div>
+            <div class="step-box" id="boot-step-3">
+                <div class="step-icon">💾</div>
+                <h3>3. ОСту издөө</h3>
+                <div class="step-text">BIOS катуу дисктен (SSD/HDD) атайын жүктөгүч секторду (Boot Loader) табат да, башкарууну ага өткөрүп берет.</div>
+            </div>
+            <div class="step-box" id="boot-step-4">
+                <div class="step-icon">⚙️</div>
+                <h3>4. Ядрону жүктөө</h3>
+                <div class="step-text"><strong>ОС Ядросу</strong> эстутумга (RAM) жүктөлүп, дисктерди, драйверлерди иштетип, компьютерди өз көзөмөлүнө алат.</div>
+            </div>
+            <div class="step-box" id="boot-step-5">
+                <div class="step-icon">🖥️</div>
+                <h3>5. Интерфейс</h3>
+                <div class="step-text">Графикалык интерфейс (Экран, жумушчу стол) ачылат. ОС колдонуучу менен иштөөгө толук даяр!</div>
+            </div>
+        </div>
+        <div class="boot-terminal" id="system-terminal">SYSTEM STATUS: POWER OFF. PRESS RED BUTTON TO START BOOT LOADER...</div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         ЖҮКТӨӨ ПРОЦЕССИНИН ДЕТАЛДУУ СҮРӨТТӨМӨСҮ
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-power-off"></i></div>Кубат баскандан жумушчу столго чейин — Деталдуу</div>
+        <p>Компьютердин кубат баскычын бассаңыз, бир нече секундда <strong>7 этап</strong> аяктайт. Алардын ар бири татаал механизм.</p>
+        <div class="boot-timeline-steps">
+            <div class="boot-step-card">
+                <div class="step-number">1</div>
+                <h4>⚡ Ток берүү</h4>
+                <p>Питание баскычы электр схемасын жабат. Блок питания 12В, 5В, 3.3В чыгарат. Процессор нөлдөн кайра башталат — <em>reset vector</em> дарегинен алгачкы буйрукту окуйт.</p>
+            </div>
+            <div class="boot-step-card">
+                <div class="step-number">2</div>
+                <h4>🔩 BIOS / UEFI</h4>
+                <p>ROM чипиндеги микрокод ишке кирет. POST аткарылат: RAM, CPU, видеокарта, клавиатура, дисктер текшерилет. Ката болсо — бип-код угулат.</p>
+            </div>
+            <div class="boot-step-card">
+                <div class="step-number">3</div>
+                <h4>💾 Boot Loader</h4>
+                <p>BIOS дисктин биринчи 512 байтынан (MBR) же GPT бөлүмүнөн жүктөгүчтү (GRUB, Windows Boot Manager) табат жана аны RAMга жүктөйт.</p>
+            </div>
+            <div class="boot-step-card">
+                <div class="step-number">4</div>
+                <h4>⚙️ Kernel Жүктөө</h4>
+                <p>Ядро (kernel.exe же vmlinuz) RAMга жазылат. Корголгон режимге (Protected Mode) өтөт. Виртуалдык эс таблицалары (Page Tables) түзүлөт.</p>
+            </div>
+        </div>
+        <div class="boot-timeline-steps" style="margin-top:0;">
+            <div class="boot-step-card">
+                <div class="step-number">5</div>
+                <h4>🔌 Драйверлер</h4>
+                <p>Ядро жабдыктарды аныктайт жана драйверлерди жүктөйт: видео, тармак, дисктер, USB, дыбыш. Ар бир жабдыктын өз драйвери болот.</p>
+            </div>
+            <div class="boot-step-card">
+                <div class="step-number">6</div>
+                <h4>🔧 Системалык процесстер</h4>
+                <p>Биринчи колдонуучу процесси башталат: Linux — systemd, Windows — wininit.exe + winlogon.exe. Кызматтар (сервистер) ишке кирет.</p>
+            </div>
+            <div class="boot-step-card">
+                <div class="step-number">7</div>
+                <h4>🖥️ GUI / Кирүү</h4>
+                <p>Дисплей менеджери (GDM, SDDM, Windows Logon) ачылат. Сырсөздү киргизгенден кийин жумушчу стол жана колдонуучу процесстери ишке кирет.</p>
+            </div>
+        </div>
+        <div class="highlight" style="margin-top:1.5rem;">
+            <strong>Кызык факт:</strong> Заманбап SSD'лүү компьютерлер бул 7 этапты 5–10 секундда аяктайт. Бул мезгилде ядро 500дөн ашык модулду жүктөп, миңдеген жабдык компоненттерин конфигурациялайт. BIOS жараткан Seabios болсо, 1980-жылдардан бери өзгөрбөгөн ыкмаларды колдонот!
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         ИНТЕРАКТИВНЫЙ КОМПЬЮТЕР: ЧТО ПРОИСХОДИТ ПРИ ДЕЙСТВИЯХ
+    ════════════════════════════════════════════════════ -->
+    <div class="interactive-pc-section">
+        <div class="section-title">
+            <div class="icon-wrap"><i class="fas fa-mouse-pointer"></i></div>
+            <span style="color:#e2f0ff;">Компьютер иштеп жатканда — ар бир аракетте эмне болот?</span>
+        </div>
+        <p>Сценарийди тандаңыз — монитордо анимацияны көрүп, ОС ичинде кайсы механизм иштегенин билиңиз.</p>
+
+        <div class="monitor-wrapper">
+            <div class="monitor">
+                <div class="monitor-screen" id="monitorScreen">
+                    <div class="desktop-bg"></div>
+                    
+                    <!-- Иконки -->
+                    <div class="desktop-icons">
+                        <div class="desktop-icon" id="icon-browser" onclick="clickIcon('browser')">
+                            <div class="di-img">🌐</div>
+                            <div class="di-label">Браузер</div>
+                        </div>
+                        <div class="desktop-icon" id="icon-notepad" onclick="clickIcon('notepad')">
+                            <div class="di-img">📝</div>
+                            <div class="di-label">Блокнот</div>
+                        </div>
+                        <div class="desktop-icon" id="icon-folder">
+                            <div class="di-img">📁</div>
+                            <div class="di-label">Файлдар</div>
+                        </div>
+                    </div>
+
+                    <!-- Окно браузера -->
+                    <div class="app-window browser-win" id="browserWin">
+                        <div class="window-titlebar">
+                            <div class="win-btn win-close" onclick="closeWin('browserWin')"></div>
+                            <div class="win-btn win-min"></div>
+                            <div class="win-btn win-max"></div>
+                            <div class="window-title-text">🌐 Браузер</div>
+                        </div>
+                        <div class="window-body">
+                            <div class="browser-url">https://nexus-os.learn/</div>
+                            <div class="browser-content" id="browserContent">
+                                <div style="color:#2e9fd8;font-size:8px;font-weight:700;">Nexus OS Learning</div>
+                                <div style="margin-top:3px;color:#475569;">ОС жөнүндө материалдар...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Окно блокнота -->
+                    <div class="app-window notepad-win" id="notepadWin">
+                        <div class="window-titlebar">
+                            <div class="win-btn win-close" onclick="closeWin('notepadWin')"></div>
+                            <div class="win-btn win-min"></div>
+                            <div class="win-btn win-max"></div>
+                            <div class="window-title-text">📝 Блокнот</div>
+                        </div>
+                        <div class="window-body">
+                            <div class="notepad-content" id="notepadContent">
+                                <span id="typedText"></span><span class="notepad-cursor" id="notepadCursor"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Курсор мыши -->
+                    <div class="mouse-cursor" id="mouseCursor" style="left:50%;top:50%;display:none;">
+                        <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 1L6 12L8 8L12 6L1 1Z" fill="white" stroke="#0d3557" stroke-width="1"/>
+                        </svg>
+                        <div class="cursor-click-ring" id="clickRing"></div>
+                    </div>
+
+                    <!-- Объяснение -->
+                    <div class="action-explain" id="actionExplain"></div>
+
+                    <!-- Taskbar -->
+                    <div class="desktop-taskbar">
+                        <div class="taskbar-start">⊞</div>
+                        <div class="taskbar-app" id="tb-browser" style="display:none;">🌐 Браузер</div>
+                        <div class="taskbar-app" id="tb-notepad" style="display:none;">📝 Блокнот</div>
+                        <div class="taskbar-clock" id="taskbarClock">12:00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="monitor-stand"></div>
+            <div class="monitor-base"></div>
+        </div>
+
+        <!-- Кнопки сценариев -->
+        <div class="scenario-buttons">
+            <button class="scenario-btn" onclick="runScenario('mouse')" id="btn-mouse">
+                🖱️ Мышты жылдыруу
+            </button>
+            <button class="scenario-btn" onclick="runScenario('click')" id="btn-click">
+                👆 Программаны ачуу
+            </button>
+            <button class="scenario-btn" onclick="runScenario('keyboard')" id="btn-keyboard">
+                ⌨️ Клавиатурада жазуу
+            </button>
+            <button class="scenario-btn" onclick="runScenario('multitask')" id="btn-multitask">
+                ⚡ Параллель иштөө
+            </button>
+        </div>
+
+        <!-- Объяснение -->
+        <div class="explanation-box" id="explanationBox">
+            <div class="exp-title">👆 Сценарийди тандаңыз жогорудагы баскычтардан</div>
+            <div style="color:#475569;font-size:.78rem;margin-top:4px;">Ар бир аракет монитордо визуалдаштырылып, ОСтун иши деталдуу түшүндүрүлөт.</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         КЛАВИАТУРА: КАК РАБОТАЕТ ПРЕРЫВАНИЕ
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-keyboard"></i></div>Клавиатура басканда — ичинде эмне болот?</div>
+        <p>"А" тамгасын баскандан кийин экранга чейин <strong>~1 миллисекунд</strong> өтөт. Бул мезгилде 6 этап аяктайт — ОС клавиатура баскандан кийин дароо иштейт.</p>
+
+        <!-- Клавиатурная визуализация -->
+        <div class="keyboard-viz">
+            <div class="kb-title">⌨️ "A" тамгасын басуу — этап боюнча</div>
+            <div class="kb-row" style="gap:4px;margin-bottom:12px;justify-content:center;">
+                <span class="kb-key" id="kb-q">Q</span>
+                <span class="kb-key" id="kb-w">W</span>
+                <span class="kb-key" id="kb-e">E</span>
+                <span class="kb-key" id="kb-r">R</span>
+                <span class="kb-key" id="kb-t">T</span>
+                <span class="kb-key" id="kb-y">Y</span>
+                <span class="kb-key" id="kb-u">U</span>
+                <span class="kb-key" id="kb-i">I</span>
+                <span class="kb-key" id="kb-o">O</span>
+                <span class="kb-key" id="kb-p">P</span>
+            </div>
+            <div class="kb-row">
+                <span class="kb-key" id="kb-a">A</span>
+                <span class="kb-key" id="kb-s">S</span>
+                <span class="kb-key" id="kb-d">D</span>
+                <span class="kb-key" id="kb-f">F</span>
+                <span class="kb-key" id="kb-g">G</span>
+                <span class="kb-key" id="kb-h">H</span>
+                <span class="kb-key" id="kb-j">J</span>
+                <span class="kb-key" id="kb-k">K</span>
+                <span class="kb-key" id="kb-l">L</span>
+            </div>
+        </div>
+
+        <!-- Прерывание -->
+        <div class="interrupt-flow">
+            <div class="if-step if-1"><div class="if-icon">⌨️</div>Клавиша басылды</div>
+            <div class="if-step if-2"><div class="if-icon">⚡</div>IRQ сигналы</div>
+            <div class="if-step if-3"><div class="if-icon">🧠</div>Ядро interrupt handler</div>
+            <div class="if-step if-4"><div class="if-icon">⚙️</div>Скан-код → символ</div>
+            <div class="if-step if-5"><div class="if-icon">🖥️</div>Экранга чийүү</div>
+        </div>
+
+        <div class="warn-box">
+            <strong>⚡ Ылдамдык:</strong> Клавиша баскандан кийин IRQ (Hardware Interrupt Request) сигналы процессорго барат. Процессор учурдагы ишин токтотуп, interrupt handler деген атайын функцияны иштетет. Бул иш <strong>10–50 микросекундда</strong> аяктайт — бул 1 секунданын миллиондон бир бөлүгү!
+        </div>
+
+        <div class="info-box">
+            <p><strong>Практикалык мисал:</strong> Сиз Word'до "Менин атым" деп жаза баштадыңыз. Ар бир тамга үчүн: клавиша → IRQ → ядро → кайсы терезе активдүү (фокус) → тиркеменин input буфери → тиркеме тексти рендерлейт → GPU экранды жаңыртат. Баары ошончолук тез болот, кечигүүнү сезбейсиз.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         ОС КАТМАРЛАРЫ
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-layer-group"></i></div>ОС катмарлары: жалпы сүрөт</div>
+        <p>Операциондук система бир нече <strong>катмардан (layer)</strong> турат. Ар бир катмар өзүнөн жогору турган катмарга кызмат көрсөтүп, өзүнөн төмөн турган катмардын деталдарын жашырат.</p>
+        <div class="layer-diagram">
+            <div class="layer layer-5">
+                <div class="layer-icon">👤</div>
+                <div><div class="layer-name">Колдонуучу тиркемелери</div><div class="layer-desc">Браузер, Word, оюндар — сиз иштеген программалар</div></div>
+                <div class="layer-arrow">↓</div>
+            </div>
+            <div class="layer layer-4">
+                <div class="layer-icon">🖥️</div>
+                <div><div class="layer-name">Колдонуучу интерфейси (GUI / CLI)</div><div class="layer-desc">Жумушчу стол, терезелер, буйрук сабы — адам менен байланыш</div></div>
+                <div class="layer-arrow">↓</div>
+            </div>
+            <div class="layer layer-3">
+                <div class="layer-icon">⚙️</div>
+                <div><div class="layer-name">Системалык кызматтар жана API</div><div class="layer-desc">Файлдарды ачуу, тармак, таймерлер — ОСтун «дүкөнү»</div></div>
+                <div class="layer-arrow">↓</div>
+            </div>
+            <div class="layer layer-2">
+                <div class="layer-icon">🧠</div>
+                <div><div class="layer-name">Ядро (Kernel)</div><div class="layer-desc">Процесстер, эс, I/O, файлдык тутум — ОСтун жүрөгү</div></div>
+                <div class="layer-arrow">↓</div>
+            </div>
+            <div class="layer layer-1">
+                <div class="layer-icon">🔩</div>
+                <div><div class="layer-name">Жабдык (Hardware)</div><div class="layer-desc">CPU, RAM, Диск, клавиатура, видеокарта — физикалык тетиктер</div></div>
+            </div>
+        </div>
+        <div class="highlight">
+            <strong>Маанилүү принцип:</strong> Тиркемелер эч качан жабдык менен <em>түздөн-түз</em> байланышпайт. Алар ядрого суроо жиберет, ядро жабдык менен сүйлөшөт. Бул коопсуздукту жана туруктуулукту камсыздайт — бир программа башка программанын же жабдыктын жумушуна кийлигише албайт.
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         ЯДРО
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-microchip"></i></div>Ядро (Kernel) — ОСтун жүрөгү</div>
+        <p><strong>Ядро</strong> — бул ОСтун эң негизги бөлүгү. Ал жабдык менен программалардын ортосундагы көпүрө. Ядрого жок дегенде 5 маанилүү блок кирет:</p>
+        <div class="kernel-grid">
+            <div class="kernel-item">
+                <div class="ki-icon">⚙️</div>
+                <div class="ki-name">Процесстерди башкаруу</div>
+                <div class="ki-desc">Жаңы процесстерди түзүп, токтотуп, алардын ортосунда CPU убактысын бөлүп берет</div>
+            </div>
+            <div class="kernel-item">
+                <div class="ki-icon">🧠</div>
+                <div class="ki-name">Эсти башкаруу</div>
+                <div class="ki-desc">Ар бир программага RAM бөлүп, виртуалдык эс аркылуу изоляция камсыздайт</div>
+            </div>
+            <div class="kernel-item">
+                <div class="ki-icon">📁</div>
+                <div class="ki-name">Файлдык тутум</div>
+                <div class="ki-desc">Маалыматтарды уюштурат, папкаларды, укуктарды, файлдардын жазуусун башкарат</div>
+            </div>
+            <div class="kernel-item">
+                <div class="ki-icon">🔌</div>
+                <div class="ki-name">Жабдык драйверлери</div>
+                <div class="ki-desc">Клавиатура, дисктер, тармак адаптерлери менен байланышуу</div>
+            </div>
+            <div class="kernel-item">
+                <div class="ki-icon">🔐</div>
+                <div class="ki-name">Коопсуздук жана укуктар</div>
+                <div class="ki-desc">Ким нени окуй жана жаза алаарын контролдойт, системалык чакырыктарды чыпкалайт</div>
+            </div>
+        </div>
+        <div class="info-box" style="margin-top:1.5rem;">
+            <p><strong>Ядро түрлөрү:</strong> Монолиттик ядро (Linux, Windows) — бардык блоктор бир жерде, тез иштейт. Микроядро (QNX, Mach) — ядро минималдуу, калганы колдонуучу мейкиндигинде, коопсузураак бирок жайраак.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         ПРОЦЕССТЕР + ПЛАНИРОВЩИК
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-tasks"></i></div>Процесстер жана параллелдүү иштөө</div>
+        <p>Процессор <em>чындыгында</em> бир убакта бир эле нерсени аткарат. Бирок сиз музыка угуп, браузер ачып, файл жүктөп аласыз — баары параллелдүү иштегендей сезилет. Бул <strong>процессорду пландаштыруучунун (scheduler)</strong> сыйы.</p>
+        
+        <!-- Scheduler Visualization -->
+        <div class="scheduler-viz">
+            <div class="scheduler-title">CPU убактысын бөлүштүрүү — ар 15мс кезек которулат</div>
+            <div class="cpu-bar-wrap" id="cpuBar">
+                <div class="cpu-slice slice-browser" style="flex:3;" id="sl-browser">🌐</div>
+                <div class="cpu-slice slice-music"   style="flex:2;" id="sl-music">🎵</div>
+                <div class="cpu-slice slice-file"    style="flex:1;" id="sl-file">📁</div>
+                <div class="cpu-slice slice-os"      style="flex:1;" id="sl-os">⚙️</div>
+                <div class="cpu-slice slice-idle"    style="flex:2;" id="sl-idle">💤</div>
+            </div>
+            <div class="process-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div> Браузер</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div> Музыкалык плеер</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Файл жүктөө</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;"></div> ОС кызматтары</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#1e293b;border:1px solid #334155;"></div> Бош убакыт</div>
+            </div>
+        </div>
+
+        <div class="highlight">
+            <strong>Пландаштыруучунун принципи:</strong> Ядро ар бир процесске кезеги менен бир нече миллисекунд (time slice) берет. Убакыт бүтсө — кезек которулат. Бул ооштурма ошончолук тез болот, колдонуучуга баары бир убакта иштеп жаткандай туюлат.
+        </div>
+        
+        <p>Ар бир процесстин <strong>3 абалы</strong> бар:</p>
+        <table class="proc-table">
+            <thead>
+                <tr><th>Абал</th><th>Мааниси</th><th>Мисал</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="badge badge-run">Иштөөдө</span></td><td><strong>Running</strong> — процессор ушул процессти аткарып жатат</td><td>Азыр видео рендерлеп жаткан тиркеме</td></tr>
+                <tr><td><span class="badge badge-wait">Күтүүдө</span></td><td><strong>Waiting / Blocked</strong> — диск же тармактан жооп күтүп жатат</td><td>Файлды жазып жаткан программа</td></tr>
+                <tr><td><span class="badge badge-stop">Даяр</span></td><td><strong>Ready</strong> — иштөөгө даяр, бирок CPU азыр башкада</td><td>Ачык браузер өтмөгү, сиз башка нерсе кылып жатасыз</td></tr>
+            </tbody>
+        </table>
+        <div class="info-box" style="margin-top:1.5rem;">
+            <p><strong>Реалдуу мисал:</strong> «А» тамгасын баскандан кийин клавиатура ядрого <em>interrupt</em> жиберет → ядро скан-кодду окуйт → кайсы терезе активдүү экенин аныктайт → тиркеменин кезегине окуяны жөнөтөт → тиркеме экранга тамганы чийет. Бул бүтүндөй цикл <strong>~1 миллисекундда</strong> аяктайт.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         ЭСТУТУМ (RAM)
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-memory"></i></div>Эстутумду башкаруу (RAM)</div>
+        <p>Ядро <strong>виртуалдык эс</strong> механизмин колдонот. Ар бир программа «өзүнө бүт RAM тиешелүү» деп ойлойт — чындыгында ядро бул иллюзияны башкарат.</p>
+        
+        <!-- Memory visualization -->
+        <div style="margin: 1.2rem 0;">
+            <div style="font-size:.82rem;font-weight:700;color:var(--blue-deep);margin-bottom:8px;">8 GB RAM — кантип бөлүнгөн:</div>
+            <div class="memory-viz">
+                <div class="mem-block mem-os">⚙️<div class="mem-label">ОС Ядро 1.2 GB</div></div>
+                <div class="mem-block mem-app1">🌐<div class="mem-label">Браузер 2.4 GB</div></div>
+                <div class="mem-block mem-app2">🎵<div class="mem-label">Музыка 0.3 GB</div></div>
+                <div class="mem-block mem-app3">📝<div class="mem-label">Word 0.8 GB</div></div>
+                <div class="mem-block mem-free">💤<div class="mem-label">Бош 3.3 GB</div></div>
+            </div>
+        </div>
+
+        <ul class="feat-list">
+            <li><div class="dot"></div><div><strong>Виртуалдык дарек мейкиндиги:</strong> Ар бир программа 0дан башталган өзүнчө дарек мейкиндигин «көрөт». Ядро аны чыныгы физикалык RAMга которот — бул Page Tables аркылуу болот.</div></li>
+            <li><div class="dot"></div><div><strong>Барактоо (Paging):</strong> RAM 4 KB «барактарга» бөлүнөт. Ядро баракты RAMга же дискке (swap) жылдырып турат, керек болсо кайтарат. Бул процесс колдонуучуга көрүнбөйт.</div></li>
+            <li><div class="dot"></div><div><strong>Коргоо (Protection):</strong> Программа башка программанын эсине кире албайт. Уруксат берилбеген эс дарегине кайрылса — «Segmentation Fault» катасы берилет жана программа жабылат, бирок тутум иштей берет.</div></li>
+            <li><div class="dot"></div><div><strong>Swap / Pagefile:</strong> RAM толуп кетсе, ядро сейрек колдонулган беттерди дискке жылдырып, RAMды бошотот. Диск RAMга Карагандан 100 эсе жай, ошондуктан RAM толгондо система жайлайт.</div></li>
+            <li><div class="dot"></div><div><strong>Copy-on-Write:</strong> Процесс fork() менен жаңы процесс түзсө, RAM копияланбайт — экөө бирдей беттерди окуйт. Жазуу болгондо гана чыныгы көчүрмө жаратылат. Бул RAMды 30–50% үнөмдөйт!</div></li>
+        </ul>
+        <div style="margin-top:1.8rem;">
+            <div class="bar-wrap"><div class="bar-label"><span>🧠 Виртуалдык эс изоляциясы</span><span>коопсуздук</span></div><div class="bar-track"><div class="bar-fill" style="width:97%"></div></div></div>
+            <div class="bar-wrap"><div class="bar-label"><span>⚡ Paging ылдамдыгы</span></div><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div></div>
+            <div class="bar-wrap"><div class="bar-label"><span>💾 Swap эффективдүүлүгү</span></div><div class="bar-track"><div class="bar-fill" style="width:55%"></div></div></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         КИМ КОЛДОНОТ
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-users"></i></div>Ким жана кайда колдонот?</div>
+        <p>Операциондук системаларды колдонбогон адам жок. Алар биздин күнүмдүк турмушубуздун ар бир жеринде — телефондон баштап космос станциясына чейин.</p>
+        <div class="who-grid">
+            <div class="who-card"><div class="who-icon">🏠</div><div class="who-name">Үй колдонуучусу</div><div class="who-desc">Windows же macOS аркылуу интернет, кино, документ, оюн</div></div>
+            <div class="who-card"><div class="who-icon">👨‍💻</div><div class="who-name">Программист</div><div class="who-desc">Linux/macOS — код жазуу, серверлер, докер, Git</div></div>
+            <div class="who-card"><div class="who-icon">🏢</div><div class="who-name">Ишканалар</div><div class="who-desc">Windows Server, Linux — электрондук почта, 1С, маалымат базасы</div></div>
+            <div class="who-card"><div class="who-icon">🏥</div><div class="who-name">Медицина</div><div class="who-desc">Real-time OS — МРТ, кардиомониторлор, реанимация тетиктери</div></div>
+            <div class="who-card"><div class="who-icon">🚗</div><div class="who-name">Унаалар</div><div class="who-desc">Android Auto, QNX — мультимедиа, навигация, жардам системалары</div></div>
+            <div class="who-card"><div class="who-icon">🛸</div><div class="who-name">Аэроспейс</div><div class="who-desc">VxWorks, SpaceX Linux — ракеталар, уюткулар, марс зонддору</div></div>
+        </div>
+        <div style="margin-top:1.8rem;">
+            <p><strong>ОС колдонулган жерлер:</strong></p>
+            <div class="where-list">
+                <span class="where-tag">📱 Смартфондор</span><span class="where-tag">💻 Ноутбуктар</span><span class="where-tag">🖥️ Иш столу PC</span>
+                <span class="where-tag">☁️ Булут серверлери</span><span class="where-tag">📺 Smart TV</span><span class="where-tag">🎮 Консолдор (PS5, Xbox)</span>
+                <span class="where-tag">⌚ Акылдуу саат</span><span class="where-tag">🏭 Өнөр-жай роботтору</span><span class="where-tag">✈️ Учак навигациясы</span><span class="where-tag">🚀 Ракеталар</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         БАШКА ОС
+    ════════════════════════════════════════════════════ -->
+    <div class="card">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-globe"></i></div>Windows, macOS, Linux'тан башка кандай ОС бар?</div>
+        <p>Дүйнөдө бирнече <strong>атайын максаттуу</strong> операциондук системалар бар. Алардын ар бири белгилүү чөйрө үчүн жаратылган.</p>
+        <div class="os-extra-grid">
+            <div class="os-extra-card os-e-haiku"><span class="oe-logo">🎵</span><h3>Haiku OS</h3><span class="oe-badge">Open Source · 2001</span><p>BeOS системасынын мураскери. Мультимедиага оптималдаштырылган, тез, жеңил. Энтузиасттар үчүн.</p><div class="os-use-tags"><span class="os-use-tag">🎵 Аудио иштетүү</span><span class="os-use-tag">🖥️ Эски ПК</span></div></div>
+            <div class="os-extra-card os-e-freebsd"><span class="oe-logo">😈</span><h3>FreeBSD</h3><span class="oe-badge">UNIX · 1993</span><p>Netflix, PlayStation, Sony серверлери колдонот. Коопсуздук жана туруктуулук боюнча Linux'тан кем калбайт.</p><div class="os-use-tags"><span class="os-use-tag">🎮 PlayStation</span><span class="os-use-tag">🎬 Netflix</span><span class="os-use-tag">🖥️ Серверлер</span></div></div>
+            <div class="os-extra-card os-e-chromeos"><span class="oe-logo">🌐</span><h3>ChromeOS</h3><span class="oe-badge">Google · 2011</span><p>Linux ядросунда, Chrome браузери — негизги интерфейс. Мектептер жана жумушчу Chromebook'тар үчүн.</p><div class="os-use-tags"><span class="os-use-tag">🏫 Мектептер</span><span class="os-use-tag">💼 Кеңсе</span><span class="os-use-tag">💰 Арзан ноут</span></div></div>
+            <div class="os-extra-card os-e-fuchsia"><span class="oe-logo">🌸</span><h3>Fuchsia OS</h3><span class="oe-badge">Google · 2021</span><p>Google'дун жаңы мурасаты. Linux эмес — Zircon микроядросунда. Nest Hub'ларда иштейт, болочокту карайт.</p><div class="os-use-tags"><span class="os-use-tag">🏠 Smart Home</span><span class="os-use-tag">🔮 Болочок</span></div></div>
+            <div class="os-extra-card os-e-rtos"><span class="oe-logo">⏱️</span><h3>RTOS (Real-Time OS)</h3><span class="oe-badge">Өнөр-жай · 1980+</span><p>FreeRTOS, VxWorks, QNX — микросекунд ичинде жооп берет. Медицина, унаалар, ракеталар.</p><div class="os-use-tags"><span class="os-use-tag">🏥 Медицина</span><span class="os-use-tag">🚀 Ракеталар</span><span class="os-use-tag">🏭 Роботтор</span></div></div>
+            <div class="os-extra-card os-e-solaris"><span class="oe-logo">☀️</span><h3>Oracle Solaris</h3><span class="oe-badge">Oracle · UNIX</span><p>Банктар жана корпорациялар колдонот. ZFS файл системасы, DTrace — жогорку ишенимдүүлүк.</p><div class="os-use-tags"><span class="os-use-tag">🏦 Банктар</span><span class="os-use-tag">🏢 Корпорация</span><span class="os-use-tag">💾 Зор серверлер</span></div></div>
+        </div>
+    </div>
+
+    <!-- POPULAR BANNER -->
+    <div class="popular-banner">
+        <div class="popular-icon">⚡</div>
+        <div>
+            <h3>ОС — акылдуу жана көрүнбөс башкаруучу</h3>
+            <p>Ар бир секунда ядро жүздөгөн тапшырманы алмаштырат, эстутумду бөлөт, файлдарды жазат — баары ошончолук тез болот, биз байкабайбыз.</p>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="card" style="margin-top:2rem;">
+        <div class="section-title"><div class="icon-wrap"><i class="fas fa-check-circle"></i></div>Жыйынтык</div>
+        <div class="info-box">
+            <p><strong>Операциондук система</strong> жабдыкты жашырып, программаларга бирдиктүү интерфейс берет. Жүктөөдө BIOS → Bootloader → Kernel → GUI ырааттуулугу аткарылат. Ядро процесстерди, эстутумду, файлдарды жана жабдыктарды башкарат. Пландаштыруучу CPU убактысын адилеттүү бөлүп, параллелдүү иштөө иллюзиясын жаратат. Клавиатура баскандан экранга чейин 1 мс гана өтөт — мындай ылдамдыкты ОС камсыздайт!</p>
+        </div>
+        <div style="text-align:center; margin-top:2rem;">
+            <a href="../index.html" class="btn-home"><i class="fas fa-home"></i> Башкы бетке кайтуу</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   ФОНОВЫЕ ЧАСТИЦЫ (СОХРАНЕНЫ ОРИГИНАЛЬНЫЕ)
+════════════════════════════════════════════ */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+    constructor() { this.reset(); }
+    reset() {
+        this.x  = Math.random() * W;
+        this.y  = Math.random() * H;
+        this.vx = (Math.random() - .5) * .4;
+        this.vy = (Math.random() - .5) * .4;
+        this.r  = Math.random() * 2 + 1;
+        this.a  = Math.random() * .35 + .08;
+    }
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(29,111,160,${this.a})`;
+        ctx.fill();
+    }
+}
+
+for (let i = 0; i < 70; i++) particles.push(new Particle());
+
+function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const d  = Math.sqrt(dx * dx + dy * dy);
+            if (d < 130) {
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.strokeStyle = `rgba(29,111,160,${.10 * (1 - d / 130)})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawLines();
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ═══════════════════════════════════════════
+   BOOT ANIMATION (СОХРАНЕНА ОРИГИНАЛЬНАЯ)
+════════════════════════════════════════════ */
+let pcRunningState = false;
+let animationTimers = [];
+
+function handlePowerButtonClick() {
+    const powerBtn = document.getElementById('pc-power-trigger');
+    const hint     = document.getElementById('power-hint');
+    const progress = document.getElementById('boot-progress-bar');
+    const terminal = document.getElementById('system-terminal');
+    const steps = [
+        document.getElementById('boot-step-1'),
+        document.getElementById('boot-step-2'),
+        document.getElementById('boot-step-3'),
+        document.getElementById('boot-step-4'),
+        document.getElementById('boot-step-5')
+    ];
+
+    if (pcRunningState) {
+        pcRunningState = false;
+        animationTimers.forEach(t => clearTimeout(t));
+        animationTimers = [];
+        powerBtn.classList.remove('pc-on');
+        hint.innerText = 'КҮЙГҮЗҮҮ ҮЧҮН КЫЗЫЛ БАСКЫЧТЫ БАСЫҢЫЗ';
+        progress.style.width = '0%';
+        steps.forEach(s => s.classList.remove('active-step', 'passed-step'));
+        terminal.classList.remove('log-active');
+        terminal.innerText = 'SYSTEM STATUS: POWER OFF. RESET COMPLETE.';
+        return;
+    }
+
+    pcRunningState = true;
+    powerBtn.classList.add('pc-on');
+    hint.innerText = 'КОМПЬЮТЕР ИШТЕП ЖАТАТ. КАЙРА БАСЫП ӨЧҮРҮҢҮЗ.';
+    terminal.classList.add('log-active');
+    steps.forEach(s => s.classList.remove('active-step', 'passed-step'));
+    progress.style.width = '0%';
+
+    animationTimers.push(setTimeout(() => {
+        steps[0].classList.add('active-step');
+        progress.style.width = '20%';
+        terminal.innerText = 'LOG: Энелик платага энергия берилди. Процессор BIOS тутумун иштетти...';
+    }, 200));
+    animationTimers.push(setTimeout(() => {
+        steps[0].classList.remove('active-step');
+        steps[0].classList.add('passed-step');
+        steps[1].classList.add('active-step');
+        progress.style.width = '40%';
+        terminal.innerText = 'LOG: Hardware Текшерүү (POST)... Процессор, RAM, Видеокарта — OK. Сигнал: [БИП]';
+    }, 3200));
+    animationTimers.push(setTimeout(() => {
+        steps[1].classList.remove('active-step');
+        steps[1].classList.add('passed-step');
+        steps[2].classList.add('active-step');
+        progress.style.width = '60%';
+        terminal.innerText = 'LOG: Жүктөөчү түзүлүш изделүүдө... SSD диск табылды. Boot Loader сектору окулууда...';
+    }, 6500));
+    animationTimers.push(setTimeout(() => {
+        steps[2].classList.remove('active-step');
+        steps[2].classList.add('passed-step');
+        steps[3].classList.add('active-step');
+        progress.style.width = '80%';
+        terminal.innerText = 'LOG: КҮТҮҢҮЗ: ОС ядросу (Kernel) эстутумга жүктөлүп жатат. Драйверлер кошулууда...';
+    }, 9800));
+    animationTimers.push(setTimeout(() => {
+        steps[3].classList.remove('active-step');
+        steps[3].classList.add('passed-step');
+        steps[4].classList.add('active-step');
+        progress.style.width = '100%';
+        terminal.innerText = 'SUCCESS: Операциондук система толук ишке кирди! Nexus OS Колдонууга даяр.';
+    }, 13100));
+}
+
+/* ═══════════════════════════════════════════
+   ИНТЕРАКТИВНЫЙ КОМПЬЮТЕР
+════════════════════════════════════════════ */
+let currentScenario = null;
+let scenarioTimers = [];
+
+function clearScenario() {
+    scenarioTimers.forEach(t => clearTimeout(t));
+    scenarioTimers = [];
+    document.getElementById('mouseCursor').style.display = 'none';
+    document.getElementById('actionExplain').classList.remove('visible');
+    document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active-scenario'));
+    document.querySelectorAll('.exp-step').forEach(s => s.classList.remove('show'));
+}
+
+function moveCursor(x, y, duration) {
+    return new Promise(resolve => {
+        const cursor = document.getElementById('mouseCursor');
+        cursor.style.display = 'block';
+        cursor.style.transition = `left ${duration}ms ease, top ${duration}ms ease`;
+        cursor.style.left = x + 'px';
+        cursor.style.top = y + 'px';
+        setTimeout(resolve, duration);
+    });
+}
+
+function clickCursor() {
+    const ring = document.getElementById('clickRing');
+    ring.classList.remove('clicked');
+    void ring.offsetWidth;
+    ring.classList.add('clicked');
+}
+
+function showExplain(text) {
+    const el = document.getElementById('actionExplain');
+    el.textContent = text;
+    el.classList.add('visible');
+}
+
+function setExplanation(title, steps) {
+    const box = document.getElementById('explanationBox');
+    box.innerHTML = `<div class="exp-title">${title}</div><div class="exp-steps">${
+        steps.map((s,i) => `<div class="exp-step" id="expstep-${i}"><span class="exp-step-num">${i+1}</span><span class="exp-step-text">${s}</span></div>`).join('')
+    }</div>`;
+    steps.forEach((_, i) => {
+        scenarioTimers.push(setTimeout(() => {
+            const el = document.getElementById(`expstep-${i}`);
+            if(el) el.classList.add('show');
+        }, i * 600 + 300));
+    });
+}
+
+function closeWin(id) {
+    document.getElementById(id).classList.remove('win-open');
+    if(id === 'browserWin') document.getElementById('tb-browser').style.display = 'none';
+    if(id === 'notepadWin') document.getElementById('tb-notepad').style.display = 'none';
+}
+
+function clickIcon(type) {
+    if(type === 'browser') {
+        document.getElementById('browserWin').classList.add('win-open');
+        document.getElementById('tb-browser').style.display = 'flex';
+    }
+    if(type === 'notepad') {
+        document.getElementById('notepadWin').classList.add('win-open');
+        document.getElementById('tb-notepad').style.display = 'flex';
+    }
+}
+
+function runScenario(type) {
+    clearScenario();
+    currentScenario = type;
+    document.getElementById('btn-' + type).classList.add('active-scenario');
+
+    const screen = document.getElementById('monitorScreen');
+    const rect = screen.getBoundingClientRect();
+
+    if(type === 'mouse') {
+        document.getElementById('mouseCursor').style.transition = 'none';
+        document.getElementById('mouseCursor').style.left = '60px';
+        document.getElementById('mouseCursor').style.top = '80px';
+        document.getElementById('mouseCursor').style.display = 'block';
+
+        setExplanation('🖱️ Мышты жылдыруу — ОС ичинде эмне болот:', [
+            'Маус сенсору кыймылды аныктап, USB/PS2 аркылуу сигнал жиберет',
+            'Жабдык прерывания (IRQ) процессорго барат — ядро иштетет',
+            'Ядро delta X, delta Y маанилерин окуп, курсордун жаңы позициясын эсептейт',
+            'Экран буферине (framebuffer) жаңы позицияда курсор чийилет',
+            'GPU мониторду жаңыртат — сиз курсорду жылганын көрөсүз (~8ms)'
+        ]);
+
+        let x = 60, y = 80;
+        const positions = [[100,60],[140,90],[180,70],[160,110],[120,130],[80,100],[60,80]];
+        positions.forEach((pos, i) => {
+            scenarioTimers.push(setTimeout(() => {
+                const cursor = document.getElementById('mouseCursor');
+                cursor.style.transition = 'left 400ms ease, top 400ms ease';
+                cursor.style.left = pos[0] + 'px';
+                cursor.style.top = pos[1] + 'px';
+                if(i % 2 === 0) showExplain('IRQ сигнал → ядро');
+                else showExplain('GPU жаңыртуу');
+            }, i * 500));
+        });
+    }
+
+    else if(type === 'click') {
+        document.getElementById('browserWin').classList.remove('win-open');
+        document.getElementById('tb-browser').style.display = 'none';
+        
+        const cursor = document.getElementById('mouseCursor');
+        cursor.style.transition = 'none';
+        cursor.style.left = '60px';
+        cursor.style.top = '100px';
+        cursor.style.display = 'block';
+
+        setExplanation('👆 Программаны ачуу — ОС ичинде эмне болот:', [
+            'Маус баскычы басылды → IRQ → ядронун mouse driver\'ы иштейт',
+            'Ядро кайсы координатада чыкканды аныктайт (hit-testing)',
+            'Браузер иконасынын аймагы дал келди → click event жаратылат',
+            'ОС exec() системалык чакырыгын аткарат — жаңы процесс түзөт',
+            'Ядро RAM бөлөт, code сегментин дискten жүктөйт',
+            'GUI подсистема жаңы терезени экранга чийет — браузер ачылат!'
+        ]);
+
+        scenarioTimers.push(setTimeout(() => {
+            cursor.style.transition = 'left 600ms ease, top 600ms ease';
+            cursor.style.left = '22px';
+            cursor.style.top = '25px';
+            showExplain('Иконага жылуу...');
+        }, 300));
+
+        scenarioTimers.push(setTimeout(() => {
+            document.getElementById('icon-browser').classList.add('icon-selected');
+            clickCursor();
+            showExplain('Чыкылдатуу!');
+        }, 1000));
+
+        scenarioTimers.push(setTimeout(() => {
+            document.getElementById('icon-browser').classList.remove('icon-selected');
+            document.getElementById('browserWin').classList.add('win-open');
+            document.getElementById('tb-browser').style.display = 'flex';
+            showExplain('Браузер ачылды!');
+        }, 1600));
+    }
+
+    else if(type === 'keyboard') {
+        document.getElementById('notepadWin').classList.add('win-open');
+        document.getElementById('tb-notepad').style.display = 'flex';
+        
+        const cursor = document.getElementById('mouseCursor');
+        cursor.style.transition = 'none';
+        cursor.style.left = '120px';
+        cursor.style.top = '60px';
+        cursor.style.display = 'block';
+
+        setExplanation('⌨️ Клавиатурада жазуу — ОС ичинде эмне болот:', [
+            'Клавиша физикалык байланышты жабат → скан-код жаратылат',
+            'Клавиатура контроллери IRQ1 сигналын процессорго жиберет',
+            'Ядро скан-кодду символго которот (keymap аркылуу)',
+            'Кайсы терезе "фокусто" экенин аныктайт (активдүү блокнот)',
+            'Тиркеменин input буферине символ жазылат',
+            'Тиркеме тексти рендерлейт, GPU экранды жаңыртат — тамга чыгат!'
+        ]);
+
+        const text = 'Nexus OS';
+        let typed = '';
+        const keys = ['n','e','x','u','s','space','o','s'];
+        const keyIds = ['kb-a','kb-s','kb-d','kb-f','kb-g','kb-a','kb-o','kb-s']; // simulated
+
+        text.split('').forEach((char, i) => {
+            scenarioTimers.push(setTimeout(() => {
+                typed += char;
+                document.getElementById('typedText').textContent = typed;
+                showExplain('IRQ → символ → экран');
+                // highlight random key
+                const allKeys = document.querySelectorAll('.kb-key');
+                const idx = Math.floor(Math.random() * allKeys.length);
+                allKeys.forEach(k => k.classList.remove('pressed'));
+                allKeys[idx].classList.add('pressed');
+                setTimeout(() => allKeys[idx].classList.remove('pressed'), 150);
+            }, i * 300 + 300));
+        });
+    }
+
+    else if(type === 'multitask') {
+        document.getElementById('browserWin').classList.add('win-open');
+        document.getElementById('tb-browser').style.display = 'flex';
+
+        setExplanation('⚡ Параллель иштөө — Scheduler кантип иштейт:', [
+            'CPU бир убакта бир процессти гана иштетет (чындыгында)',
+            'Scheduler ар 15мс сайын процесстер ортосунда которулат',
+            'Ар бир которулуу ошончолук тез болот, колдонуучу байкабайт',
+            'Приоритеттүү процесстер (медиа) көбүрөөк CPU убакытын алат',
+            'I/O күтүп жаткан процесстер "blocked" абалга өтөт — CPU бошотот',
+            'Натыйжада: браузер + музыка + жүктөө бир убакта иштеген сезим!'
+        ]);
+
+        // Animate CPU bar
+        const configs = [
+            {browser:3, music:2, file:1, os:1, idle:2},
+            {browser:2, music:3, file:1, os:1, idle:2},
+            {browser:3, music:1, file:3, os:1, idle:1},
+            {browser:4, music:2, file:0, os:1, idle:2},
+            {browser:2, music:2, file:2, os:1, idle:2},
+        ];
+        configs.forEach((cfg, i) => {
+            scenarioTimers.push(setTimeout(() => {
+                document.getElementById('sl-browser').style.flex = cfg.browser;
+                document.getElementById('sl-music').style.flex = cfg.music;
+                document.getElementById('sl-file').style.flex = Math.max(cfg.file,0);
+                document.getElementById('sl-os').style.flex = cfg.os;
+                document.getElementById('sl-idle').style.flex = cfg.idle;
+                showExplain('CPU кезек которуу!');
+            }, i * 800 + 200));
+        });
+    }
+}
+
+/* Часы в taskbar */
+function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('taskbarClock').textContent = `${h}:${m}`;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+/* Анимация планировщика — авто */
+let schedulerAuto = true;
+const schedulerConfigs = [
+    {browser:3, music:2, file:1, os:1, idle:2},
+    {browser:2, music:3, file:1, os:1, idle:2},
+    {browser:4, music:1, file:2, os:1, idle:1},
+    {browser:2, music:2, file:3, os:1, idle:1},
+];
+let schedulerIdx = 0;
+setInterval(() => {
+    if(currentScenario !== 'multitask') {
+        const cfg = schedulerConfigs[schedulerIdx % schedulerConfigs.length];
+        document.getElementById('sl-browser').style.flex = cfg.browser;
+        document.getElementById('sl-music').style.flex = cfg.music;
+        document.getElementById('sl-file').style.flex = cfg.file;
+        document.getElementById('sl-os').style.flex = cfg.os;
+        document.getElementById('sl-idle').style.flex = cfg.idle;
+        schedulerIdx++;
+    }
+}, 2000);
+
+/* Автоматическая анимация клавиш */
+setInterval(() => {
+    const keys = document.querySelectorAll('.kb-key');
+    if(currentScenario !== 'keyboard' && keys.length > 0) {
+        keys.forEach(k => k.classList.remove('pressed'));
+    }
+}, 500);
+</script>
+</body>
+</html>

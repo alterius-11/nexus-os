@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nexus OS — Windows 7 орнотуу | Ventoy + Diskpart</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========== ОСНОВНЫЕ СТИЛИ (из 1-what-os.html) ========== */
+        :root {
+            --blue-deep: #0d3557;
+            --blue-mid:  #1d6fa0;
+            --blue-light:#2e9fd8;
+            --sky:       #c8e9fa;
+            --foam:      #e8f5fd;
+            --white:     #ffffff;
+            --text-dark: #0d2236;
+            --text-mid:  #2a4a65;
+            --accent:    #f0a500;
+            --accent2:   #00c4a3;
+            --shadow:    0 24px 60px -12px rgba(13,53,87,0.18);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #ffffff;
+            color: var(--text-dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.2rem 4rem;
+        }
+
+        /* Верхняя кнопка "Башкы бет" */
+        .top-nav-home {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .btn-home-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            padding: 0.65rem 1.3rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--blue-deep);
+            text-decoration: none;
+            border: 1px solid rgba(29, 111, 160, 0.25);
+            box-shadow: 0 4px 14px rgba(13, 53, 87, 0.08);
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.2s;
+        }
+        .btn-home-top i { font-size: 1rem; color: var(--blue-mid); }
+        .btn-home-top:hover { background: white; border-color: var(--blue-light); transform: translateY(-2px); }
+
+        /* Синяя карточка (Hero) */
+        .hero {
+            background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 60%, var(--blue-light) 100%);
+            border-radius: 32px;
+            padding: 3.5rem 3rem 3rem;
+            color: white;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+        }
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: .8rem;
+        }
+        .hero-icon {
+            position:absolute; right:2.5rem; bottom:2rem;
+            font-size: 7rem;
+            opacity: .08;
+        }
+
+        /* ========== СТИЛИ ДЛЯ НИЖНЕЙ КНОПКИ (как в 2-win8.1.html) ========== */
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+            color: #fff;
+            padding: 0.9rem 2.4rem;
+            border-radius: 100px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1rem;
+            transition: transform 0.25s, box-shadow 0.25s;
+            box-shadow: 0 8px 24px rgba(13, 53, 87, 0.4);
+        }
+        .btn-home:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 32px rgba(13, 53, 87, 0.55);
+        }
+
+        /* ========== ОСТАЛЬНЫЕ СТИЛИ (для контента Windows 7) ========== */
+        .win7-content { /* обёртка */ }
+        .eol-banner { background:linear-gradient(90deg,#b91c1c,#dc2626,#b91c1c); border-radius:14px; padding:1rem 1.5rem; margin-bottom:1.8rem; display:flex; align-items:center; gap:1rem; box-shadow:0 4px 20px rgba(185,28,28,.3); animation:pulseRed 2.5s ease-in-out infinite; }
+        @keyframes pulseRed { 0%,100%{box-shadow:0 4px 20px rgba(185,28,28,.25)} 50%{box-shadow:0 4px 32px rgba(185,28,28,.5)} }
+        .eol-banner .icon { font-size:2.2rem; color:#fde68a; flex-shrink:0; animation:shake 3s infinite; }
+        @keyframes shake { 0%,88%,100%{transform:rotate(0)} 90%{transform:rotate(-8deg)} 93%{transform:rotate(8deg)} 96%{transform:rotate(-4deg)} 98%{transform:rotate(4deg)} }
+        .eol-banner .text strong { color:#fff; font-size:1.05rem; display:block; margin-bottom:.2rem; }
+        .eol-banner .text span   { color:rgba(255,235,235,.93); font-size:.88rem; line-height:1.6; }
+
+        .section-title { font-family:'Rajdhani',sans-serif; font-size:1.65rem; font-weight:700; color:var(--text-dark); display:flex; align-items:center; gap:.8rem; margin:2.8rem 0 1.3rem; padding-bottom:.75rem; border-bottom:2px solid #cce5f8; }
+        .icon-circle { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#0e5ca8,#1a7fd4); display:flex; align-items:center; justify-content:center; font-size:1rem; color:#fff; flex-shrink:0; box-shadow:0 4px 12px rgba(26,127,212,.35); }
+
+        .alert { border-radius:14px; padding:1.2rem 1.5rem; margin:1.1rem 0; display:flex; gap:1rem; align-items:flex-start; border:1.5px solid; position:relative; overflow:hidden; }
+        .alert::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; }
+        .alert-danger  { background:#fff0f0; border-color:#f8c0c0; } .alert-danger::before  { background:#d93030; } .alert-danger .alert-icon  { color:#d93030; }
+        .alert-warning { background:#fff8ee; border-color:#f8d8a0; } .alert-warning::before { background:#d97a10; } .alert-warning .alert-icon { color:#d97a10; }
+        .alert-success { background:#edfaf3; border-color:#a0e0c0; } .alert-success::before { background:#1a9e60; } .alert-success .alert-icon { color:#1a9e60; }
+        .alert-info    { background:#e8f4fd; border-color:#cce5f8; } .alert-info::before    { background:#1a7fd4; } .alert-info .alert-icon    { color:#1a7fd4; }
+        .alert-icon { font-size:1.45rem; flex-shrink:0; padding-top:.1rem; }
+        .alert-body strong { color:#1a2d3e; display:block; margin-bottom:.3rem; font-size:1rem; }
+        .alert-body p, .alert-body li { color:#3a5568; font-size:.92rem; line-height:1.7; }
+        .alert-body ul { margin:.5rem 0 0 1.2rem; }
+
+        .warning-block { background:#fff8f8; border:1.5px solid #f8c0c0; border-radius:18px; padding:1.5rem; margin:1.5rem 0; box-shadow:0 2px 8px rgba(26,100,200,.10); }
+        .warning-block-title { display:flex; align-items:center; gap:.75rem; color:#d93030; font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; margin-bottom:1.2rem; padding-bottom:.75rem; border-bottom:1.5px solid #f8c0c0; }
+        .risk-list { display:flex; flex-direction:column; gap:.75rem; }
+        .risk-item { background:#ffffff; border:1.5px solid #f0d0d0; border-radius:12px; padding:1rem 1.2rem; display:flex; gap:1rem; align-items:flex-start; transition:.2s; box-shadow:0 2px 8px rgba(26,100,200,.10); }
+        .risk-item:hover { border-color:#f08080; transform:translateX(5px); }
+        .risk-num { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#b91c1c,#dc2626); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:.85rem; font-weight:700; color:#fff; flex-shrink:0; }
+        .risk-text strong { color:#c02020; font-size:.95rem; }
+        .risk-text p { color:#3a5568; font-size:.88rem; margin-top:.3rem; line-height:1.65; }
+        .risk-text .solution { color:#1a9e60; font-size:.85rem; margin-top:.35rem; font-weight:700; }
+
+        .checklist-box { background:#edfaf3; border:1.5px solid #a0e0c0; border-radius:14px; padding:1.2rem 1.5rem; margin-top:1.3rem; }
+        .checklist-box h4 { color:#1a9e60; margin-bottom:.8rem; font-size:1rem; display:flex; align-items:center; gap:.5rem; }
+        .checklist-item { display:flex; align-items:center; gap:.8rem; padding:.55rem 0; border-bottom:1px solid rgba(26,158,96,.12); cursor:pointer; transition:.2s; }
+        .checklist-item:last-child { border-bottom:none; }
+        .check-box { width:22px; height:22px; border-radius:6px; border:2px solid #1a9e60; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:.2s; color:transparent; font-size:.8rem; }
+        .checklist-item.checked .check-box { background:#1a9e60; color:#fff; }
+        .checklist-item.checked span { text-decoration:line-through; color:#7a99b0; }
+
+        .req-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; margin:1.2rem 0; }
+        .req-card { background:#ffffff; border:1.5px solid #c8dff0; border-radius:16px; padding:1.2rem 1rem; display:flex; flex-direction:column; gap:.45rem; transition:.25s; position:relative; overflow:hidden; box-shadow:0 2px 8px rgba(26,100,200,.10); }
+        .req-card::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#1a7fd4,#4da6e8); }
+        .req-card:hover { border-color:#4da6e8; transform:translateY(-5px); }
+        .req-icon { font-size:1.8rem; color:#1a7fd4; }
+        .req-label { font-size:.75rem; color:#7a99b0; font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.08em; }
+        .req-value { font-size:1rem; color:#1a2d3e; font-weight:800; }
+        .req-sub { font-size:.8rem; color:#7a99b0; }
+
+        .steps { display:flex; flex-direction:column; gap:.85rem; margin:1.2rem 0; }
+        .step { background:#ffffff; border:1.5px solid #c8dff0; border-radius:16px; padding:1.1rem 1.3rem; display:flex; gap:1.1rem; align-items:flex-start; transition:.25s; box-shadow:0 2px 8px rgba(26,100,200,.10); }
+        .step:hover { border-color:#4da6e8; transform:translateX(6px); }
+        .step-num { width:44px; height:44px; border-radius:12px; background:linear-gradient(145deg,#0e5ca8,#1a7fd4); display:flex; align-items:center; justify-content:center; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.35rem; color:#fff; flex-shrink:0; box-shadow:0 4px 12px rgba(26,127,212,.35); }
+        .step-body strong { color:#0e5ca8; font-size:1rem; }
+        .step-body p { color:#3a5568; font-size:.9rem; line-height:1.65; margin-top:.3rem; }
+        .cmd-block { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:.8rem 1rem; margin-top:.75rem; font-family:'IBM Plex Mono',monospace; font-size:.85rem; }
+        .cmd-line { display:flex; align-items:center; gap:.5rem; padding:.25rem .4rem; cursor:pointer; border-radius:4px; transition:.15s; }
+        .cmd-line:hover { background:rgba(255,255,255,.07); }
+        .cmd-line::before { content:'>'; color:#60a5fa; }
+        .cmd-line code { color:#93c5fd; }
+        .cmd-line span { color:#64748b; font-size:.78rem; }
+        .cmd-danger code { color:#fca5a5; }
+
+        .dont-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:1rem; margin:1.2rem 0; }
+        .dont-card { background:#fff8f8; border:1.5px solid #f8c0c0; border-radius:14px; padding:1rem 1.2rem; display:flex; gap:.9rem; align-items:flex-start; transition:.2s; box-shadow:0 2px 8px rgba(26,100,200,.10); }
+        .dont-card:hover { border-color:#f07070; }
+        .dont-card .di { color:#d93030; font-size:1.5rem; flex-shrink:0; }
+        .dont-card p { color:#3a5568; font-size:.88rem; line-height:1.6; }
+        .dont-card strong { color:#d93030; }
+
+        .problems { display:flex; flex-direction:column; gap:.75rem; margin:1.2rem 0; }
+        .problem-row { background:#ffffff; border:1.5px solid #c8dff0; border-radius:12px; padding:1rem 1.2rem; display:grid; grid-template-columns:1fr 1fr; gap:1rem; transition:.2s; box-shadow:0 2px 8px rgba(26,100,200,.10); }
+        .problem-row:hover { border-color:#4da6e8; }
+        .prob-q { color:#d93030; font-size:.9rem; font-weight:700; }
+        .prob-a { color:#3a5568; font-size:.88rem; }
+        .prob-a code { background:#e8f4fd; padding:.1rem .4rem; border-radius:5px; font-family:'IBM Plex Mono',monospace; color:#0e5ca8; }
+        @media(max-width:600px){ .problem-row{grid-template-columns:1fr} }
+
+        .info-section { background:linear-gradient(135deg,#e8f4fd,#f0faff); border:1.5px solid #cce5f8; border-radius:20px; padding:2rem; margin:2rem 0; box-shadow:0 6px 20px rgba(26,100,200,.14); position:relative; overflow:hidden; }
+        .win7-logo-big { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+        .win7-logo-big .logo-icon { font-size:3.2rem; color:#1a7fd4; }
+        .win7-logo-big h3 { font-family:'Rajdhani',sans-serif; font-size:2.1rem; font-weight:700; color:#1a2d3e; line-height:1.1; }
+        .win7-logo-big .release { font-size:.83rem; color:#7a99b0; font-family:'IBM Plex Mono',monospace; }
+        .info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:.85rem; margin:1.2rem 0; }
+        .info-card { background:#ffffff; border:1.5px solid #c8dff0; border-radius:12px; padding:.9rem 1rem; box-shadow:0 2px 8px rgba(26,100,200,.10); }
+        .info-card .label { font-size:.73rem; color:#7a99b0; font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.1em; margin-bottom:.3rem; }
+        .info-card .value { font-size:.97rem; color:#1a2d3e; font-weight:800; }
+        .editions-list { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0; }
+        .edition-tag { background:#e8f4fd; border:1.5px solid #cce5f8; border-radius:100px; padding:.28rem .9rem; font-size:.82rem; color:#0e5ca8; }
+        .edition-tag.main { background:#cce5f8; font-weight:800; }
+
+        .timeline { display:flex; gap:0; margin:1.5rem 0; position:relative; }
+        .timeline::before { content:''; position:absolute; top:18px; left:0; right:0; height:3px; background:linear-gradient(90deg,#1a7fd4,#e8f4fd); }
+        .tl-item { flex:1; text-align:center; position:relative; padding-top:2.5rem; }
+        .tl-dot { width:14px; height:14px; border-radius:50%; background:#1a7fd4; border:3px solid #f0f6fc; position:absolute; top:12px; left:50%; transform:translateX(-50%); box-shadow:0 0 0 3px #cce5f8; }
+        .tl-item.eol .tl-dot { background:#d93030; box-shadow:0 0 0 3px #ffd0d0; }
+        .tl-date  { font-family:'IBM Plex Mono',monospace; font-size:.8rem; color:#1a7fd4; font-weight:700; }
+        .tl-label { font-size:.76rem; color:#7a99b0; margin-top:.25rem; }
+        .tl-item.eol .tl-date { color:#d93030; }
+        .features-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.55rem; margin:1rem 0; }
+        .feature-item { display:flex; align-items:center; gap:.7rem; background:#ffffff; border:1px solid #c8dff0; border-radius:8px; padding:.55rem .85rem; font-size:.88rem; color:#3a5568; box-shadow:0 2px 8px rgba(26,100,200,.10); transition:.2s; }
+        .feature-item:hover { border-color:#4da6e8; color:#1a2d3e; }
+        .feature-item i { color:#1a7fd4; font-size:.9rem; flex-shrink:0; }
+
+        .footer { text-align:center; padding:2rem 0 1rem; }
+        .footer-note { margin-top:1rem; font-size:.8rem; color:#7a99b0; font-family:'IBM Plex Mono',monospace; }
+
+        .reveal { opacity:0; transform:translateY(22px); transition:all .5s ease; }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+        #progress-bar { position:fixed; top:0; left:0; height:4px; width:0; background:linear-gradient(90deg,#0e5ca8,#4da6e8); z-index:9999; transition:width .1s; }
+
+        @media(max-width:700px){
+            .hero{ padding:2.2rem 1.5rem; }
+            .hero-icon { font-size: 4rem; }
+            .section-title{font-size:1.35rem}
+            .req-grid{grid-template-columns:repeat(2,1fr)}
+            .timeline{flex-direction:column;gap:.8rem} .timeline::before{display:none}
+            .tl-item{text-align:left;padding-top:0;padding-left:2.2rem}
+            .tl-dot{top:50%;left:0;transform:translateY(-50%)}
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="progress-bar"></div>
+
+<div class="page-wrap">
+
+    <!-- Верхняя кнопка «Домой» -->
+    <div class="top-nav-home">
+        <a href="../index.html" class="btn-home-top" aria-label="Башкы бетке өтүү">
+            <i class="fas fa-home"></i>
+            <span>Башкы бет</span>
+        </a>
+    </div>
+
+    <!-- Синяя карточка (Hero) -->
+    <div class="hero">
+        <h1>Windows 7 орнотуу</h1>
+        <i class="fas fa-server hero-icon"></i>
+    </div>
+
+    <!-- Весь контент Windows 7 (без изменений) -->
+    <div class="win7-content">
+        <div class="eol-banner">
+            <i class="fas fa-radiation icon"></i>
+            <div class="text">
+                <strong>🚫 Windows 7 — Расмий колдоо токтотулду (Официальная поддержка прекращена)</strong>
+                <span>2020-жылдын 14-январынан бери Microsoft коопсуздук жаңыртууларын чыгарбайт. Бул операциондук система интернетте коргоосуз! Жаңыраак Windows 10 же 11ге өтүүнү катуу сунуштайбыз.</span>
+            </div>
+        </div>
+
+        <div class="section-title reveal"><div class="icon-circle"><i class="fas fa-exclamation-triangle"></i></div> Коопсуздук боюнча МААНИЛҮҮ эскертүүлөр</div>
+        <div class="alert alert-danger reveal">
+            <i class="fas fa-shield-virus alert-icon"></i>
+            <div class="alert-body">
+                <strong>⛔ Коопсуздук коркунучу (Угроза безопасности)</strong>
+                <p>Windows 7 <strong>2020-жылдан бери</strong> расмий коопсуздук жаңыртуулары жок. Финансылык операциялар жана жеке маалыматтар үчүн <strong>Windows 7 колдонбоңуз</strong>.</p>
+                <ul>
+                    <li>Браузерлер (Chrome, Firefox) жаңы версияларын чыгаруудан токтошту</li>
+                    <li>Банктардын жана сервистердин сайттары иштебей калышы мүмкүн</li>
+                    <li>Antivirus компаниялары да колдоону акырындап токтотууда</li>
+                </ul>
+            </div>
+        </div>
+        <div class="alert alert-warning reveal">
+            <i class="fas fa-microchip alert-icon"></i>
+            <div class="alert-body">
+                <strong>⚠️ Заманбап жабдык колдоосу жок</strong>
+                <p>Intel Core 7-муун+ жана AMD Ryzen бардык серияларын <strong>Microsoft расмий колдобойт</strong>. Драйверлер жок, жылуулук башкаруу туура иштебейт.</p>
+                <p class="tip"><i class="fas fa-lightbulb"></i> NVMe SSD диски барлар — атайын модифицирленген сборка керек.</p>
+            </div>
+        </div>
+        <div class="warning-block reveal">
+            <div class="warning-block-title"><i class="fas fa-exclamation-triangle"></i> Орнотуудан мурун сөзсүз окуңуз — 6 маанилүү тобокелдик</div>
+            <div class="risk-list">
+                <div class="risk-item"><div class="risk-num">1</div><div class="risk-text"><strong><i class="fas fa-database"></i> Маалыматтарды жоготуу коркунучу</strong><p><code style="background:var(--red-bg);padding:.1rem .3rem;border-radius:4px;font-family:'IBM Plex Mono',monospace;color:var(--red)">diskpart clean</code> буйругу дисктеги БАРДЫК маалыматты кайтарылгыс жок кылат.</p><p class="solution"><i class="fas fa-check-circle"></i> Чечим: Маалыматтарды булутка же башка дискке сактаңыз.</p></div></div>
+                <div class="risk-item"><div class="risk-num">2</div><div class="risk-text"><strong><i class="fab fa-usb"></i> USB 3.0 көйгөйү (Синие порты)</strong><p>Стандарттык образда USB 3.0 драйверлери жок. «Драйвер табылган жок» катасын чыгарат.</p><p class="solution"><i class="fas fa-check-circle"></i> Чечим: Флешканы кара (USB 2.0) разъёмго салыңыз.</p></div></div>
+                <div class="risk-item"><div class="risk-num">3</div><div class="risk-text"><strong><i class="fas fa-hdd"></i> NVMe SSD диски көрүнбөйт</strong><p>M.2 NVMe дискти кадимки Windows 7 орнотуучусу тааныбайт.</p><p class="solution"><i class="fas fa-check-circle"></i> Чечим: NVMe драйверлери орнотулган атайын сборканы колдонуңуз.</p></div></div>
+                <div class="risk-item"><div class="risk-num">4</div><div class="risk-text"><strong><i class="fas fa-cpu"></i> Жаңы процессорлор расмий колдоосуз</strong><p>Intel 7-муун+ жана AMD Ryzen Windows 7ди расмий колдобойт. Туруктуулугу гарантияланбайт.</p></div></div>
+                <div class="risk-item"><div class="risk-num">5</div><div class="risk-text"><strong><i class="fas fa-lock"></i> BIOS/UEFI тууралоолору</strong><p>Secure Boot күйгүзүлгөн болсо орнотуу башталбайт.</p><p class="solution"><i class="fas fa-check-circle"></i> Чечим: BIOS → Secure Boot: Disabled, CSM: Enabled.</p></div></div>
+                <div class="risk-item"><div class="risk-num">6</div><div class="risk-text"><strong><i class="fas fa-wifi"></i> Орнотуудан кийин драйверлер жок</strong><p>Windows 7 драйверлерди автоматтык орнотпойт. Интернет, үн, видео иштебей калышы мүмкүн.</p><p class="solution"><i class="fas fa-check-circle"></i> Кеңеш: LAN/Wi-Fi драйверин алдын ала башка флешкага жүктөп алыңыз.</p></div></div>
+            </div>
+            <div class="checklist-box">
+                <h4><i class="fas fa-tasks"></i> Баштоо алдындагы текшерүү тизмеси:</h4>
+                <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"><i class="fas fa-check"></i></div><span>Файлдар булутта же башка дискте сакталдыбы?</span></div>
+                <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"><i class="fas fa-check"></i></div><span>Интернет (LAN/Wi-Fi) драйвери флешкага жүктөлдүбү?</span></div>
+                <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"><i class="fas fa-check"></i></div><span>BIOSто Secure Boot өчүрүлдүбү?</span></div>
+                <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"><i class="fas fa-check"></i></div><span>CSM / Legacy режими күйгүзүлдүбү?</span></div>
+                <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"><i class="fas fa-check"></i></div><span>Флешка USB 2.0 (кара) портко сайылдыбы?</span></div>
+                <div id="checklist-status" style="margin-top:.8rem;font-size:.85rem;color:#7a99b0;font-family:'IBM Plex Mono',monospace;"></div>
+            </div>
+        </div>
+
+        <div class="section-title reveal"><div class="icon-circle"><i class="fas fa-server"></i></div> Системалык талаптар (Системные требования)</div>
+        <div class="req-grid reveal">
+            <div class="req-card"><i class="fas fa-microchip req-icon"></i><div class="req-label">Процессор</div><div class="req-value">1 ГГц+</div><div class="req-sub">32-бит же 64-бит x86</div></div>
+            <div class="req-card"><i class="fas fa-memory req-icon"></i><div class="req-label">ОЗУ (RAM)</div><div class="req-value">1 / 2 ГБ</div><div class="req-sub">32-бит / 64-бит</div></div>
+            <div class="req-card"><i class="fas fa-hdd req-icon"></i><div class="req-label">Диск</div><div class="req-value">16 / 20 ГБ</div><div class="req-sub">32-бит / 64-бит</div></div>
+            <div class="req-card"><i class="fas fa-desktop req-icon"></i><div class="req-label">Видеокарта</div><div class="req-value">DirectX 9</div><div class="req-sub">WDDM 1.0 драйвери</div></div>
+            <div class="req-card"><i class="fas fa-tv req-icon"></i><div class="req-label">Дисплей</div><div class="req-value">800×600 px</div><div class="req-sub">Минималдуу</div></div>
+            <div class="req-card"><i class="fas fa-usb req-icon"></i><div class="req-label">USB Флешка</div><div class="req-value">8 ГБ+</div><div class="req-sub">Ventoy үчүн</div></div>
+        </div>
+        <div class="alert alert-info reveal"><i class="fas fa-info-circle alert-icon"></i><div class="alert-body"><strong>Сунушталган конфигурация</strong><p>RAM — <strong>2–4 ГБ</strong>, Диск — <strong>40+ ГБ</strong>, Процессор — <strong>2 ГГц+</strong>. Виртуалдык машина үчүн 2 ГБ RAM жетиштүү.</p></div></div>
+
+        <div class="section-title reveal"><div class="icon-circle"><i class="fas fa-rocket"></i></div> Ventoy аркылуу орнотуу — кадам-кадам</div>
+        <div class="steps">
+            <div class="step reveal"><div class="step-num">1</div><div class="step-body"><strong>Ventoy жүктөп алыңыз</strong><p>Расмий сайт <strong>ventoy.net</strong> кирип, Windows версиясын жүктөңүз. <code style="background:#e8f4fd;padding:.1rem .35rem;border-radius:4px;font-family:'IBM Plex Mono',monospace;color:#0e5ca8">Ventoy2Disk.exe</code> файлын иштетиңиз.</p></div></div>
+            <div class="step reveal"><div class="step-num">2</div><div class="step-body"><strong>Флешканы даярдаңыз</strong><p>Флешканы сайыңыз (8 ГБ+), программада тандап, <strong>Install</strong> баскычын басыңыз. <span style="color:#d93030;font-weight:700;">Флешкадагы бардык маалымат өчүрүлөт!</span></p></div></div>
+            <div class="step reveal"><div class="step-num">3</div><div class="step-body"><strong>ISO образын флешкага көчүрүңүз</strong><p>Windows 7 ISO файлын жөн гана флешкага сүйрөп таштаңыз. Ачуунун кереги жок!</p></div></div>
+            <div class="step reveal"><div class="step-num">4</div><div class="step-body"><strong>BIOS/UEFI тууралаңыз</strong><p>Компьютерди кайра жүктөп, <strong>F2 / Delete / F12</strong> басыңыз. Boot тартибинде флешканы 1-ге коюңуз. <strong>F10</strong> → Сактоо.</p></div></div>
+            <div class="step reveal"><div class="step-num">5</div><div class="step-body"><strong>Ventoy менюсунан образды тандаңыз</strong><p>Флешкадан жүктөлгөндө тизме чыгат. Windows 7 образын тандап Enter → <strong>"Boot in normal mode"</strong>.</p></div></div>
+            <div class="step reveal"><div class="step-num">6</div><div class="step-body"><strong>Орнотуунун башталышы</strong><p>Тилди тандап, «Орнотуу» баскычын басыңыз. Бөлүмдү тандоо терезесине жетиңиз.</p></div></div>
+            <div class="step reveal"><div class="step-num">7</div><div class="step-body"><strong>⚡ Diskpart — дискти тазалоо (МААНИЛҮҮ!)</strong><p><strong>Shift + F10</strong> басып буйрук сабын ачыңыз. Сатырды кликтеп копировать кылса болот:</p>
+                <div class="cmd-block">
+                    <div class="cmd-line"><code>diskpart</code></div>
+                    <div class="cmd-line"><code>list disk</code> <span>← Дисктин номерин кара</span></div>
+                    <div class="cmd-line"><code>select disk 0</code> <span>← Сенин номерди жаз</span></div>
+                    <div class="cmd-line cmd-danger"><code>clean</code> <span style="color:#f87171;">← ⚠️ БААРЫН ӨЧҮРӨТ!</span></div>
+                    <div class="cmd-line"><code>exit</code></div>
+                    <div class="cmd-line"><code>exit</code></div>
+                </div>
+            </div></div>
+            <div class="step reveal"><div class="step-num">8</div><div class="step-body"><strong>«Жаңыртуу» → «Ээленбеген орун» тандаңыз</strong><p>Диск «Ээленбеген орун» болуп көрүнөт. Тандап → <strong>«Андан ары»</strong>.</p></div></div>
+            <div class="step reveal"><div class="step-num">9</div><div class="step-body"><strong>Автоматтык орнотуу процесси</strong><p>Система 1–4 жолу кайра жүктөлөт. Профиль терезеси чыкканга чейин <strong>флешканы сугуруп албаңыз!</strong></p></div></div>
+            <div class="step reveal"><div class="step-num">10</div><div class="step-body"><strong>Акыркы тууралоолор</strong><p>Колдонуучунун атын киргизиңиз, сырсөзді коюңуз, Product Key экранынан «Өткөрүп коюу» басыңыз.</p></div></div>
+            <div class="step reveal"><div class="step-num">11</div><div class="step-body"><strong>Орнотуудан кийин — Драйверлер</strong><p>Видеокарта, үн, тармак карта драйверлерин орнотуңуз. <strong>Driver Pack Solution</strong> же өндүрүүчүнүн сайты. Алдын ала флешкага жүктөп алыңыз.</p></div></div>
+        </div>
+        <div class="alert alert-success reveal"><i class="fas fa-check-circle alert-icon"></i><div class="alert-body"><strong>🎉 Даяр! Windows 7 орнотулду!</strong><p>Интернетке чыгаардан мурун <strong>Service Pack 1</strong> жана <strong>антивирус</strong> (Kaspersky, ESET, Avast) орнотуңуз.</p></div></div>
+
+        <div class="section-title reveal"><div class="icon-circle"><i class="fas fa-ban"></i></div> ❌ Кантип ОРНОТУУ КЕРЕК ЭМЕС</div>
+        <div class="dont-grid reveal">
+            <div class="dont-card"><i class="fas fa-skull-crossbones di"></i><p><strong>«Кирдүү» сборкалар</strong> (ZverDVD, Lite) — вирустар, кесилген компоненттер.</p></div>
+            <div class="dont-card"><i class="fas fa-plug di"></i><p>Орнотуу учурунда <strong>кубатты үзбөңүз</strong> — диск бузулат.</p></div>
+            <div class="dont-card"><i class="fas fa-file-alt di"></i><p>Дискти <strong>FAT32</strong> форматтабаңыз — <strong>NTFS</strong> гана.</p></div>
+            <div class="dont-card"><i class="fas fa-microchip di"></i><p>64-бит процессорго <strong>32-бит Windows</strong> орнотпоңуз — RAM 3.2 ГБ гана.</p></div>
+            <div class="dont-card"><i class="fas fa-database di"></i><p><strong>SATA: AHCI → IDE</strong> тууралоосун унутпаңыз — диск жок болот.</p></div>
+            <div class="dont-card"><i class="fas fa-shield-virus di"></i><p>Антивируссуз <strong>интернетке туташпаңыз</strong> — 5 мүнөттүн ичинде жуккан учурлар бар.</p></div>
+        </div>
+
+        <div class="section-title reveal"><div class="icon-circle"><i class="fas fa-wrench"></i></div> Кеңири таралган көйгөйлөр жана чечимдери</div>
+        <div class="problems reveal">
+            <div class="problem-row"><div class="prob-q"><i class="fas fa-question-circle"></i> Орнотуучу дискти көрбөйт</div><div class="prob-a">BIOS → SATA: <code>AHCI</code> → <code>IDE</code> же SATA драйверин образге кошуу.</div></div>
+            <div class="problem-row"><div class="prob-q"><i class="fas fa-question-circle"></i> «Жаңы бөлүк түзүү мүмкүн эмес»</div><div class="prob-a">Diskpart <code>clean</code> буйругун иштетүү — бош орун чыгат.</div></div>
+            <div class="problem-row"><div class="prob-q"><i class="fas fa-question-circle"></i> USB 3.0 / тармак драйверлери жок</div><div class="prob-a">Башка ПКдан жүктөп флешкага салыңыз. <code>USB 2.0</code> порт колдонуңуз.</div></div>
+            <div class="problem-row"><div class="prob-q"><i class="fas fa-question-circle"></i> Ventoy менен жүктөлбөйт</div><div class="prob-a">BIOS → <code>Secure Boot: Disabled</code>, <code>CSM: Enabled</code>.</div></div>
+            <div class="problem-row"><div class="prob-q"><i class="fas fa-question-circle"></i> Орнотуу жарты жолдо токтоп калат</div><div class="prob-a">RAM же диск катасы. Башка ISO же Ventoy версиясын сынаңыз.</div></div>
+        </div>
+
+        <div class="section-title reveal"><div class="icon-circle"><i class="fas fa-book"></i></div> Windows 7 жөнүндө маалымат</div>
+        <div class="info-section reveal">
+            <div class="win7-logo-big">
+                <i class="fab fa-windows logo-icon"></i>
+                <div><h3>Windows 7</h3><div class="release">Microsoft Corporation • Released 22 October 2009</div></div>
+            </div>
+            <p style="color:#3a5568;line-height:1.8;margin-bottom:1.2rem;">
+                <strong style="color:#1a2d3e">Windows 7</strong> — Microsoft компаниясынын Windows Vista'дан кийин чыгарган операциондук системасы. Vista'нын оороткуч интерфейси менен иштөө жайлыгынан нааразы болгон колдонуучулар үчүн чыгарылган бул система <strong style="color:#0e5ca8">Windows тарыхындагы эң ийгиликтүү версиялардын бири</strong> болуп саналат. Жылдамдыгы, туруктуулугу жана сулуу Aero интерфейси аны миллиондогон колдонуучулардын сүйүктүүсүнө айлантты.
+            </p>
+            <div class="info-grid">
+                <div class="info-card"><div class="label">Расмий чыгарылган</div><div class="value">22 октябрь 2009</div></div>
+                <div class="info-card"><div class="label">Иштеп чыгуу</div><div class="value">Microsoft Corp.</div></div>
+                <div class="info-card"><div class="label">Ядро версиясы</div><div class="value">NT 6.1 (build 7600)</div></div>
+                <div class="info-card"><div class="label">SP1 чыгарылган</div><div class="value">22 февраль 2011</div></div>
+                <div class="info-card"><div class="label">Колдоо аяктаган</div><div class="value" style="color:#d93030">14 январь 2020</div></div>
+                <div class="info-card"><div class="label">Максималдуу RAM</div><div class="value">128 ГБ (x64)</div></div>
+            </div>
+            <div style="margin:1.2rem 0;">
+                <div style="font-size:.78rem;color:#7a99b0;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem;">Редакциялары (Editions)</div>
+                <div class="editions-list">
+                    <span class="edition-tag">Starter</span>
+                    <span class="edition-tag">Home Basic</span>
+                    <span class="edition-tag main">Home Premium</span>
+                    <span class="edition-tag main">Professional</span>
+                    <span class="edition-tag">Enterprise</span>
+                    <span class="edition-tag main">Ultimate ★</span>
+                </div>
+            </div>
+            <div style="margin:1.5rem 0;">
+                <div style="font-size:.78rem;color:#7a99b0;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;">Жашоо цикли (Lifecycle)</div>
+                <div class="timeline">
+                    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2009</div><div class="tl-label">Чыгарылды</div></div>
+                    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2011</div><div class="tl-label">SP1</div></div>
+                    <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2015</div><div class="tl-label">Win 10 чыкты</div></div>
+                    <div class="tl-item eol"><div class="tl-dot"></div><div class="tl-date">2020</div><div class="tl-label">EOL ⛔</div></div>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:.78rem;color:#7a99b0;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.8rem;">Негизги өзгөчөлүктөр</div>
+                <div class="features-list">
+                    <div class="feature-item"><i class="fas fa-layer-group"></i> Aero Glass интерфейси</div>
+                    <div class="feature-item"><i class="fas fa-tasks"></i> Taskbar жаңы дизайны</div>
+                    <div class="feature-item"><i class="fas fa-search"></i> Тез издөө системасы</div>
+                    <div class="feature-item"><i class="fas fa-wifi"></i> HomeGroup тармак функциясы</div>
+                    <div class="feature-item"><i class="fas fa-tv"></i> Windows Media Center</div>
+                    <div class="feature-item"><i class="fas fa-gamepad"></i> DirectX 11 колдоосу</div>
+                    <div class="feature-item"><i class="fas fa-bolt"></i> Тез жүктөлүү убактысы</div>
+                    <div class="feature-item"><i class="fas fa-keyboard"></i> Жакшыртылган UAC</div>
+                    <div class="feature-item"><i class="fas fa-headphones"></i> Windows XP Mode (Pro)</div>
+                    <div class="feature-item"><i class="fas fa-fingerprint"></i> Биометрик жана PIN</div>
+                </div>
+            </div>
+            <div class="alert alert-warning" style="margin-top:1.5rem;">
+                <i class="fas fa-history alert-icon"></i>
+                <div class="alert-body">
+                    <strong>Тарых: Эмне үчүн ушунча популярдуу болду?</strong>
+                    <p>Windows Vista (2007) — жай, ресурс талап кылуучу система болду. Колдонуучулар Windows XP'ге кайтып кетишти. Microsoft жаңы топ менен Windows 7ди иштеп чыкты. Натыйжада — жылдамдык, туруктуулук жана сулуу дизайн. Чыгарылгандан 8 айда дүйнөнүн эң кеңири колдонулган OS'уна айланды.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-danger reveal">
+            <i class="fas fa-skull-crossbones alert-icon"></i>
+            <div class="alert-body">
+                <strong>Акыркы эскертүү: Windows 7 интернетте коркунучтуу!</strong>
+                <p>Эгер Windows 7 зарыл болсо — <strong>офлайн режимде же Virtual Machine'де</strong> гана колдонуңуз. Жеке маалыматтар жана финансылык операциялар үчүн <strong>Windows 10 же 11</strong> орнотуңуз.</p>
+            </div>
+        </div>
+
+        <!-- НИЖНЯЯ КНОПКА «БАШКЫ БЕТКЕ» (ДОБАВЛЕНА) -->
+        <div class="footer reveal">
+            <a href="../index.html" class="btn-home"><i class="fas fa-home"></i> Башкы бетке</a>
+        </div>
+    </div><!-- конец win7-content -->
+</div><!-- конец page-wrap -->
+
+<script>
+    /* Canvas particles */
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    class Particle {
+        constructor() { this.reset(); }
+        reset() { this.x = Math.random()*W; this.y = Math.random()*H; this.vx=(Math.random()-.5)*.4; this.vy=(Math.random()-.5)*.4; this.r=Math.random()*2+1; this.a=Math.random()*.35+.08; }
+        update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset(); }
+        draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(29,111,160,${this.a})`; ctx.fill(); }
+    }
+    for(let i=0;i<70;i++) particles.push(new Particle());
+    function drawLines() {
+        for(let i=0;i<particles.length;i++) for(let j=i+1;j<particles.length;j++) {
+            const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, d=Math.sqrt(dx*dx+dy*dy);
+            if(d<130){ ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.strokeStyle=`rgba(29,111,160,${.10*(1-d/130)})`; ctx.lineWidth=1; ctx.stroke(); }
+        }
+    }
+    function animate() { ctx.clearRect(0,0,W,H); particles.forEach(p=>{p.update();p.draw()}); drawLines(); requestAnimationFrame(animate); }
+    animate();
+
+    // Progress bar
+    window.addEventListener('scroll', () => {
+        const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+        document.getElementById('progress-bar').style.width = Math.min(pct,100)+'%';
+    });
+
+    // Reveal animations
+    const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);} }), {threshold:.08});
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // Checklist toggle
+    function toggleCheck(el) {
+        el.classList.toggle('checked');
+        const checked = document.querySelectorAll('.checklist-item.checked').length;
+        const total   = document.querySelectorAll('.checklist-item').length;
+        document.getElementById('checklist-status').innerHTML = checked===total
+            ? '<span style="color:#1a9e60"><i class="fas fa-check-circle"></i> Бардыгы белгиленди — орнотууга даярсыз! 🎉</span>'
+            : `<i class="fas fa-circle-notch"></i> Белгиленди: ${checked} / ${total}`;
+    }
+    window.toggleCheck = toggleCheck;
+
+    // Copy cmd lines
+    document.querySelectorAll('.cmd-line').forEach(line => {
+        line.title = 'Кликтеп копировать';
+        line.addEventListener('click', () => {
+            const code = line.querySelector('code');
+            if(!code) return;
+            navigator.clipboard.writeText(code.textContent).catch(()=>{});
+            line.style.background = 'rgba(100,200,100,.18)';
+            setTimeout(()=>line.style.background='',600);
+        });
+    });
+</script>
+</body>
+</html>

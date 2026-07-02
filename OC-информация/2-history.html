@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Операциялык Системалардын Тарыхы жана Эволюциясы</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{
+    --white:#ffffff;
+    --bg:#f4f8fc;
+    --navy:#0a1d37;
+    --blue:#1a73e8;
+    --blue-dark:#0f52ba;
+    --border:#e2e8f0;
+    --shadow: 0 4px 20px rgba(10,29,55,0.06);
+    --shadow-hover: 0 8px 28px rgba(10,29,55,0.12);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--navy);
+    line-height:1.65;
+    font-size:11.5pt;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3,h4{ color:var(--navy); font-weight:700; line-height:1.3; }
+  h1{font-size:26pt;}
+  h2{font-size:19pt;}
+  h3{font-size:15pt;}
+  a{color:var(--blue);}
+  img, svg{max-width:100%;}
+  .container{ max-width:1180px; margin:0 auto; padding:0 24px; }
+
+  /* ---- КНОПКА «БАШКЫ БЕТ» (добавлена) ---- */
+  .top-nav-home {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: flex-start;
+  }
+  .btn-home-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(2px);
+    padding: 0.65rem 1.3rem;
+    border-radius: 60px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--navy);
+    text-decoration: none;
+    border: 1px solid rgba(26, 115, 232, 0.25);
+    box-shadow: 0 4px 14px rgba(10, 29, 55, 0.08);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    transition: all 0.2s ease;
+  }
+  .btn-home-top i {
+    font-size: 1rem;
+    color: var(--blue);
+  }
+  .btn-home-top:hover {
+    background: #ffffff;
+    border-color: var(--blue);
+    box-shadow: 0 4px 18px rgba(10, 29, 55, 0.12);
+    transform: translateY(-1px);
+  }
+  /* ----------------------------------------- */
+
+  /* ===== HEADER / HERO ===== */
+  .hero{ background:linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%); padding:64px 0 40px; border-bottom:1px solid var(--border); }
+  .hero-eyebrow{ display:inline-flex; align-items:center; gap:8px; background:#eaf1fd; color:var(--blue); padding:6px 14px; border-radius:999px; font-size:9.5pt; font-weight:600; letter-spacing:.04em; text-transform:uppercase; margin-bottom:20px; }
+  .hero h1{ max-width:820px; margin-bottom:16px; }
+  .hero p.lead{ max-width:680px; font-size:12.5pt; color:#3c4a5e; }
+  .hero-stats{ display:flex; gap:36px; margin-top:32px; flex-wrap:wrap; }
+  .hero-stat .num{ font-size:22pt; font-weight:800; color:var(--blue); display:block; }
+  .hero-stat .label{ font-size:9.5pt; color:#5a6b82; text-transform:uppercase; letter-spacing:.03em; }
+
+  /* ===== NAV / OS SWITCHER ===== */
+  .os-nav{ position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); box-shadow:0 2px 12px rgba(10,29,55,0.04); }
+  .os-nav-inner{ display:flex; gap:8px; padding:14px 24px; overflow-x:auto; max-width:1180px; margin:0 auto; scrollbar-width:thin; }
+  .os-nav-inner::-webkit-scrollbar{height:4px;}
+  .os-nav-inner::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+  .os-tab{ flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; border:1px solid var(--border); background:var(--white); color:var(--navy); font-size:10.5pt; font-weight:600; cursor:pointer; transition:all .18s ease; white-space:nowrap; }
+  .os-tab i{color:var(--blue); font-size:12pt;}
+  .os-tab:hover{ border-color:var(--blue); box-shadow:var(--shadow); transform:translateY(-1px); }
+  .os-tab.active{ background:var(--blue); border-color:var(--blue); color:#fff; }
+  .os-tab.active i{color:#fff;}
+
+  /* ===== SECTIONS ===== */
+  section{ padding:56px 0; }
+  section.alt{ background:var(--white); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .section-head{ margin-bottom:36px; max-width:760px; }
+  .section-head .kicker{ color:var(--blue); font-weight:700; font-size:9.5pt; text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:8px; }
+  .section-head p{ color:#4a5a70; margin-top:10px; font-size:11.5pt; }
+
+  /* ===== CARDS ===== */
+  .card{ background:var(--white); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:28px; transition:box-shadow .2s ease, transform .2s ease; }
+  .card:hover{ box-shadow:var(--shadow-hover); }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .card h3{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .card h3 i{color:var(--blue);}
+  .card p{color:#33465e; margin-bottom:10px;}
+  .card ul{padding-left:20px; color:#33465e;}
+  .card li{margin-bottom:6px;}
+  .icon-badge{ width:44px; height:44px; border-radius:12px; background:#eaf1fd; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--blue); flex-shrink:0; }
+
+  /* ===== OS DETAIL BLOCKS ===== */
+  .os-block{ display:none; }
+  .os-block.visible{ display:block; animation:fadeIn .4s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .os-header-card{ background:linear-gradient(135deg, #0a1d37 0%, #123a6b 100%); color:#fff; border-radius:16px; padding:32px; margin-bottom:28px; display:flex; align-items:center; gap:22px; box-shadow:var(--shadow); }
+  .os-header-card .icon-badge{ width:64px;height:64px; background:rgba(255,255,255,0.14); color:#fff; font-size:28px; border-radius:16px; }
+  .os-header-card h2{color:#fff; margin-bottom:6px;}
+  .os-header-card .meta{ color:#c9d9ee; font-size:10.5pt; }
+  .info-strip{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .info-strip .item{ background:var(--white); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .info-strip .item .label{ font-size:9pt; color:#7285a0; text-transform:uppercase; letter-spacing:.03em; margin-bottom:4px; }
+  .info-strip .item .value{ font-size:11.5pt; font-weight:700; color:var(--navy); }
+
+  /* ===== VERSION TIMELINE ===== */
+  .version-list{ display:flex; flex-direction:column; gap:0; }
+  .version-item{ display:grid; grid-template-columns:110px 1fr; gap:20px; padding:18px 0; border-bottom:1px solid var(--border); }
+  .version-item:last-child{border-bottom:none;}
+  .version-year{ font-weight:800; color:var(--blue); font-size:13pt; }
+  .version-name{ font-weight:700; color:var(--navy); margin-bottom:4px; }
+  .version-desc{ color:#3c4a5e; font-size:10.5pt; }
+  .tag{ display:inline-block; background:#eaf1fd; color:var(--blue); font-size:8.5pt; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:8px; text-transform:uppercase; vertical-align:middle; }
+
+  /* ===== PROS / CONS ===== */
+  .proscons{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px; }
+  .proscons .box{ border-radius:12px; padding:18px; }
+  .proscons .pros{background:#eef8f0; border:1px solid #cdeed4;}
+  .proscons .cons{background:#fdeeee; border:1px solid #f5cccc;}
+  .proscons .box h4{ font-size:11pt; display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .proscons .pros h4{color:#1a7a3c;}
+  .proscons .cons h4{color:#b02a2a;}
+  .proscons ul{padding-left:18px; font-size:10pt; color:#33465e;}
+  .proscons li{margin-bottom:6px;}
+
+  /* ===== GLOBAL TIMELINE ===== */
+  .timeline{ position:relative; max-width:900px; margin:0 auto; padding-left:40px; }
+  .timeline::before{ content:''; position:absolute; left:9px; top:6px; bottom:6px; width:2px; background:var(--border); }
+  .tl-item{ position:relative; padding-bottom:34px; }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-dot{ position:absolute; left:-40px; top:2px; width:20px; height:20px; border-radius:50%; background:var(--white); border:3px solid var(--blue); z-index:2; }
+  .tl-card{ background:var(--white); border:1px solid var(--border); border-radius:12px; padding:16px 20px; box-shadow:var(--shadow); }
+  .tl-year{ color:var(--blue); font-weight:800; font-size:13pt; }
+  .tl-title{ font-weight:700; margin:3px 0 6px; }
+  .tl-desc{ color:#3c4a5e; font-size:10.5pt; }
+
+  /* ===== COMPARISON TABLE ===== */
+  table.compare{ width:100%; border-collapse:collapse; background:var(--white); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); }
+  table.compare th, table.compare td{ padding:14px 16px; text-align:left; border-bottom:1px solid var(--border); font-size:10.5pt; vertical-align:top; }
+  table.compare th{ background:#0a1d37; color:#fff; font-weight:700; font-size:10pt; }
+  table.compare tr:last-child td{border-bottom:none;}
+  table.compare td.os-name{ font-weight:700; color:var(--navy); white-space:nowrap; }
+  table.compare td.os-name i{color:var(--blue); margin-right:8px;}
+
+  /* ===== FOOTER ===== */
+  footer{ background:var(--navy); color:#c9d9ee; padding:36px 0; text-align:center; font-size:9.5pt; }
+  footer strong{color:#fff;}
+
+  /* ===== BACK TO TOP ===== */
+  #backToTop{ position:fixed; bottom:26px; right:26px; width:46px; height:46px; border-radius:50%; background:var(--blue); color:#fff; border:none; box-shadow:var(--shadow-hover); cursor:pointer; display:none; align-items:center; justify-content:center; font-size:16px; z-index:200; transition:transform .15s ease; }
+  #backToTop:hover{transform:translateY(-3px);}
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:900px){
+    .grid-2{grid-template-columns:1fr;}
+    .grid-3{grid-template-columns:1fr 1fr;}
+    .info-strip{grid-template-columns:1fr 1fr;}
+    .proscons{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    h1{font-size:20pt;}
+    h2{font-size:16pt;}
+    h3{font-size:13pt;}
+    .grid-3{grid-template-columns:1fr;}
+    .info-strip{grid-template-columns:1fr 1fr;}
+    .hero{padding:40px 0 28px;}
+    .os-header-card{flex-direction:column; text-align:center;}
+    .version-item{grid-template-columns:1fr;}
+    section{padding:40px 0;}
+    table.compare{font-size:9pt;}
+    table.compare th, table.compare td{padding:10px 8px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ КНОПКА «БАШКЫ БЕТ» (ДОБАВЛЕНА) ============ -->
+<div class="container top-nav-home">
+  <a href="../index.html" class="btn-home-top" aria-label="Башкы бетке өтүү">
+    <i class="fa-solid fa-home"></i>
+    <span>Башкы бет</span>
+  </a>
+</div>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="container">
+    <span class="hero-eyebrow"><i class="fa-solid fa-microchip"></i> Санариптик тарых энциклопедиясы</span>
+    <h1>Операциондук системалардын тарыхы жана эволюциясы</h1>
+    <p class="lead">1956-жылы жаралган алгачкы пакеттик системадан тартып, азыркы Windows 11, macOS Sequoia, Android 15 жана HarmonyOS NEXT сыяктык заманбап платформаларга чейинки жол — толук хронология, техникалык деталдар жана талдоо.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="num">70+</span><span class="label">жылдык тарых</span></div>
+      <div class="hero-stat"><span class="num">8</span><span class="label">негизги ОС үй-бүлөсү</span></div>
+      <div class="hero-stat"><span class="num">100+</span><span class="label">версия жана чыгарылыш</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ NAV (OS SWITCHER) ============ -->
+<nav class="os-nav">
+  <div class="os-nav-inner" id="osNav">
+    <button class="os-tab active" data-target="windows"><i class="fa-brands fa-windows"></i> Windows</button>
+    <button class="os-tab" data-target="macos"><i class="fa-brands fa-apple"></i> macOS</button>
+    <button class="os-tab" data-target="linux"><i class="fa-brands fa-linux"></i> Linux</button>
+    <button class="os-tab" data-target="android"><i class="fa-brands fa-android"></i> Android</button>
+    <button class="os-tab" data-target="ios"><i class="fa-brands fa-app-store-ios"></i> iOS</button>
+    <button class="os-tab" data-target="others"><i class="fa-solid fa-layer-group"></i> Башка маанилүү ОСтор</button>
+  </div>
+</nav>
+
+<!-- ============ ОСТАЛЬНОЕ СОДЕРЖИМОЕ (без изменений) ============ -->
+<section id="sec1">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">01 — Башталышы</span>
+      <h2>Операциондук системалардын жаралуу тарыхы жана биринчи ОС</h2>
+      <p>Компьютердик тарыхтын алгачкы мезгилинде машиналар менен түздөн-түз машина тилинде — коммутациялык такталар жана перфокарталар аркылуу — иштешкен. Ар бир программаны иштетүү үчүн инженерлер компьютерди кол менен кайра конфигурациялашы керек болчу, бул өтө көп убакытты жана эмгекти талап кылчу.</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <h3><i class="fa-solid fa-circle-question"></i> Операциондук система деген эмне?</h3>
+        <p>Операциондук система (ОС) — бул компьютердин аппараттык каражаттарын (процессор, эс тутум, дисктер, киргизүү-чыгаруу түзмөктөрү) башкарган жана колдонуучу менен машинанын ортосунда ортомчу катары кызмат кылган негизги программалык камсыздоо.</p>
+        <p>ОС алгач эч кандай график же терезелерди билбеген, тескерисинче, бир гана максатты аткарган: <strong>программалардын аткарылышын автоматташтыруу</strong>. Ал операторлордун ролун жеңилдетип, компьютердин процессордук убактысын максималдуу пайдалануу үчүн иштелип чыккан.</p>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-server"></i> GM-NAA I/O — дүйнөдөгү биринчи ОС</h3>
+        <p><strong>1956-жылы</strong> General Motors жана North American Aviation компанияларынын биргелешкен инженердик тобу IBM 704 компьютери үчүн <strong>GM-NAA I/O</strong> (General Motors North American Aviation Input/Output system) деп аталган системаны иштеп чыгышкан.</p>
+        <p>Бул система тарыхтагы биринчи "чыныгы" операциондук система деп эсептелет, анткени ал бир программадан экинчисине өтүүнү автоматтык түрдө камсыз кылган.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><i class="fa-solid fa-list-check"></i> GM-NAA I/O эмне үчүн колдонулган?</h3>
+      <div class="grid-3">
+        <div>
+          <div class="icon-badge" style="margin-bottom:10px;"><i class="fa-solid fa-layer-group"></i></div>
+          <p><strong>Пакеттик иштетүү (Batch processing)</strong> — көптөгөн программалар (job) кезекке коюлуп, оператордун кийлигишүүсүз ырааттуу түрдө автоматтык аткарылган.</p>
+        </div>
+        <div>
+          <div class="icon-badge" style="margin-bottom:10px;"><i class="fa-solid fa-rotate"></i></div>
+          <p><strong>Программалар аралык автоматтык өтүү</strong> — бир программа аяктаганда, кийинки программа кол менен жүктөлбөстөн, автоматтык түрдө башталган, бул процессордун бош туруу убактысын кыскарткан.</p>
+        </div>
+        <div>
+          <div class="icon-badge" style="margin-bottom:10px;"><i class="fa-solid fa-magnetic-tape"></i></div>
+          <p><strong>Стандартташтырылган киргизүү-чыгаруу</strong> — магниттик тасмалар аркылуу маалыматтарды окуу жана жазуу үчүн бирдиктүү драйверлер жана процедуралар топтомун сунуштаган.</p>
+        </div>
+      </div>
+      <p style="margin-top:16px;">Ошол мезгилде GM-NAA I/O азыркы түшүнүктөгү "интерфейс" деген нерсеге ээ болгон эмес — ал графикасыз, толугу менен текстик-пакеттик режимде иштеген жана инженерия эсептөөлөрү (мисалы, автомобиль бөлүктөрүн долбоорлоо) үчүн колдонулган. Бирок анын жаралышы кийинки бардык ОСтордун негизги принцибин — <em>ресурстарды башкаруу жана процесстерди автоматташтыруу</em> — түптөгөн тарыхый учур болгон.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2: ЭВОЛЮЦИЯ ============ -->
+<section id="sec2" class="alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">02 — Өнүгүү жолу</span>
+      <h2>ОСтун андан аркы өнүгүү тарыхы</h2>
+      <p>1950-жылдардын аягынан баштап операциондук системалар жөнөкөй пакеттик иштетүүчүлөрдөн татаал, көп колдонуучулуу платформаларга айланды.</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <h3><i class="fa-solid fa-clock"></i> Көп милдеттүүлүк жана убакытты бөлүштүрүү</h3>
+        <p>1960-жылдары компьютерлер өтө кымбат болгондуктан, бир нече колдонуучунун бир машинаны бир эле учурда пайдалануусу зарылчылыкка айланды. Ушундан улам <strong>убакытты бөлүштүрүү (time-sharing)</strong> концепциясы жаралды.</p>
+        <p><strong>CTSS</strong> (Compatible Time-Sharing System, MIT, 1961) — процессордун убактысын миллисекунддарга бөлүп, бир нече колдонуучуга бир эле учурда терминалдар аркылуу иштөөгө мүмкүнчүлүк берген алгачкы системалардын бири болгон.</p>
+        <p><strong>Multics</strong> (Multiplexed Information and Computing Service, 1964) — MIT, Bell Labs жана General Electric биргелешип иштеп чыккан, өтө амбициялуу жана таасирдүү долбоор болгон. Ал коопсуздук деңгээлдери, файлдык система жана динамикалык эс тутум башкаруу сыяктуу инновацияларды алып келген, бирок татаалдыгынан улам коммерциялык жактан толук ийгиликке жете алган эмес.</p>
+      </div>
+      <div class="card">
+        <h3><i class="fa-brands fa-linux"></i> Легендарлуу UNIX</h3>
+        <p><strong>1969-жылы</strong> Bell Labs лабораториясында <strong>Кен Томпсон</strong> жана <strong>Деннис Ритчи</strong> Multics долбоорунан алынган тажрыйбанын негизинде, бирок андан алда канча жөнөкөй жана ыкчам <strong>UNIX</strong> системасын түзүшкөн.</p>
+        <p>UNIX'тин революциялык философиясы төмөнкүлөрдөн турган:</p>
+        <ul>
+          <li>"Ар бир программа бир ишти жакшы аткарышы керек" принциби;</li>
+          <li>Файлдарды бардык нерсе үчүн бирдиктүү абстракция катары колдонуу;</li>
+          <li>Кичине куралдарды түтүктөр (pipes) аркылуу бириктирүү мүмкүнчүлүгү;</li>
+          <li>1973-жылы С тилинде кайра жазылып, платформалар аралык ташымалдуулукка ээ болгон.</li>
+        </ul>
+        <p>UNIX'тин таасири зор болду: андан <strong>POSIX стандарттары</strong> жаралды, ал эми анын философиясы азыркы Linux, macOS (Darwin), Android жана хатта iOS сыяктуу дээрлик бардык заманбап ОСтордун негизинде жатат.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><i class="fa-solid fa-square-terminal"></i> Текстик консолдук системалар: MS-DOS</h3>
+        <p><strong>MS-DOS</strong> (Microsoft Disk Operating System) — Microsoft компаниясы тарабынан <strong>1981-жылы</strong> IBM PC компьютери үчүн иштелип чыккан текстик-командалык операциондук система.</p>
+        <p>Бул система толугу менен командалык сап (command line) аркылуу башкарылчу — колдонуучу графикалык элементтерди эмес, тексттик буйруктарды (мисалы, <code>DIR</code>, <code>COPY</code>) терип киргизчү. MS-DOS кийинки жыйырма жылдан ашык убакыт бою жеке компьютерлердин (ПК) индустриясынын фундаменти болуп, Windows'тун алгачкы версияларынын да негизин түзгөн.</p>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-desktop"></i> GUI жана тармактык революция</h3>
+        <p>1980-жылдары <strong>графикалык колдонуучу интерфейси (GUI)</strong> — терезелер, менюлар, курсорлор жана сүрөтчөлөр (иконкалар) — операциондук системалардын жүзүн түп-тамырынан өзгөрттү. Apple'дын Macintosh (1984) жана кийинчерээк Microsoft Windows бул тенденцияны жалпыга жеткиликтүү кылды.</p>
+        <p>1990-жылдары <strong>Интернеттин</strong> кеңири жайылышы менен операциялык системалар тармактык мүмкүнчүлүктөргө — TCP/IP протоколуна колдоо, веб-серфинг, электрондук почта жана тармактык коопсуздук каражаттарына ээ боло башташты. Бул мезгил ОСтордун өнүгүшүнүн жаңы, тармактык-борборлоштурулган этабын баштады.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3: OS SWITCHER CONTENT ============ -->
+<section id="sec3">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">03 — Терең талдоо</span>
+      <h2>Башкы операциондук системалардын толук тарыхы</h2>
+      <p>Жогорудагы навигациядан кааласаңыз ОСту тандап, анын толук хронологиясы, түзүүчүлөрү жана өнүгүү жолу менен таанышыңыз.</p>
+    </div>
+    <main id="mainContent">
+
+    <!-- ============ WINDOWS ============ -->
+    <div class="os-block visible" id="windows">
+      <div class="os-header-card">
+        <div class="icon-badge"><i class="fa-brands fa-windows"></i></div>
+        <div>
+          <h2>Microsoft Windows</h2>
+          <div class="meta">Түзүүчүлөр: Билл Гейтс жана Пол Аллен (Microsoft) · Биринчи версия: Windows 1.0 (1985)</div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="item"><div class="label">Негизделген жылы</div><div class="value">1985</div></div>
+        <div class="item"><div class="label">Иштеп чыгуучу</div><div class="value">Microsoft</div></div>
+        <div class="item"><div class="label">Учурдагы версия</div><div class="value">Windows 11</div></div>
+        <div class="item"><div class="label">Тил-негиз</div><div class="value">MS-DOS → NT ядросу</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3><i class="fa-solid fa-book-open"></i> Жаралуу тарыхы жана маңызы</h3>
+        <p>Windows'тун тарыхы 1985-жылы башталган, качан Microsoft компаниясынын негиздөөчүлөрү <strong>Билл Гейтс</strong> жана <strong>Пол Аллен</strong> MS-DOS'тун үстүнөн иштеген графикалык кабык (shell) катары <strong>Windows 1.0</strong> версиясын чыгарышкан. Ал өз алдынча толук ОС эмес, тескерисинче, MS-DOS'тун командалык интерфейсин терезелер, менюлар жана чычкан менен башкаруу мүмкүнчүлүгү менен байытуучу кошумча катмар болгон.</p>
+        <p>Жылдар өткөн сайын Windows жөнөкөй графикалык кабыктан баштап, толук кандуу, өз алдынча ядросу бар (Windows NT) заманбап операциондук системага айланды жана дүйнөдөгү эң кеңири таралган десктоп ОС статусуна ээ болду.</p>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-timeline"></i> Толук версиялык хронология</h3>
+        <div class="version-list">
+          <div class="version-item">
+            <div class="version-year">1985</div>
+            <div><div class="version-name">Windows 1.0</div><div class="version-desc">MS-DOS'тун үстүндөгү биринчи графикалык кабык. Терезелерди чиймелерди жылдырбастан гана жанаша (tiled) жайгаштырган, чычкан менен башкарууну тааныштырган.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1987</div>
+            <div><div class="version-name">Windows 2.0</div><div class="version-desc">Терезелерди бири-бирине үстөмдөштүрүп коюу (overlapping windows) жана минимизациялоо/максимизациялоо мүмкүнчүлүгү кошулду. Control Panel биринчи жолу пайда болду.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1990 / 1992</div>
+            <div><div class="version-name">Windows 3.0 / 3.1</div><div class="version-desc">Коммерциялык жактан чыныгы ийгиликке жеткен алгачкы версиялар. Программа Менеджери, File Manager жана жакшыртылган графика Windows'ту массалык колдонуучуга жеткиликтүү кылды.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1995</div>
+            <div><div class="version-name">Windows 95 <span class="tag">Ири мезгил</span></div><div class="version-desc">"Баштоо" (Start) баскычы жана тапшырмалар панели (taskbar) биринчи жолу тааныштырылды. MS-DOS'тон көзгө көрүнбөгөн көз карандылыкты азайтып, Plug and Play жана 32-биттик архитектураны алып келди.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1998</div>
+            <div><div class="version-name">Windows 98</div><div class="version-desc">Internet Explorer'ды тереӊ интеграциялап, USB түзмөктөрүнө колдоону жакшыртты, Windows Driver Model киргизилди.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2000</div>
+            <div><div class="version-name">Windows 2000</div><div class="version-desc">NT ядросундагы бизнес-багытталган версия — туруктуулугу жана коопсуздугу жогорулатылган корпоративдик чечим.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2000</div>
+            <div><div class="version-name">Windows ME (Millennium Edition)</div><div class="version-desc">Керектөөчүлөр үчүн акыркы 9x-негиздүү версия. Туруктуулук көйгөйлөрү менен белгилүү болгон, көбүнчө ийгиликсиз чыгарылыш катары эсептелет.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2001</div>
+            <div><div class="version-name">Windows XP <span class="tag">Ири мезгил</span></div><div class="version-desc">9x жана NT линияларын бириктирип, туруктуулук менен колдонуучулук ыңгайлуулукту айкалыштырды. Луна интерфейси, жакшыртылган туруктуулук аны эң узак өмүр сүргөн жана сүйүктүү версиялардын бирине айландырды.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2006</div>
+            <div><div class="version-name">Windows Vista</div><div class="version-desc">Aero визуалдык дизайну, жакшыртылган коопсуздук (UAC) киргизилди, бирок жогорку системалык талаптары жана шайкештик көйгөйлөрү сынга алынды.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2009</div>
+            <div><div class="version-name">Windows 7 <span class="tag">Ири мезгил</span></div><div class="version-desc">Vista'нын кемчиликтерин оңдоп, ыкчамдыкты, туруктуулукту жана колдонуучулук интерфейсти жакшыртты. Кеңири таралган, эң популярдуу версиялардын бири болгон.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2012</div>
+            <div><div class="version-name">Windows 8 <span class="tag">Ири мезгил</span></div><div class="version-desc">Түп-тамырынан өзгөргөн <strong>Metro</strong> интерфейси, плиткалар (Live Tiles) жана сенсордук экрандарга багытталган дизайн киргизилди. Бирок белгилүү "Баштоо" баскычы алынып салынды — бул колдонуучулардын арасында кескин сын-пикирлерди жаратты жана иш үстөлүндөгү колдонуучулар үчүн ыңгайсыздык жараткан.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2013</div>
+            <div><div class="version-name">Windows 8.1 <span class="tag">Ири мезгил</span></div><div class="version-desc">Windows 8'ге болгон сын-пикирлерге жооп катары чыгарылды. <strong>"Баштоо" баскычы кайра калыбына келтирилди</strong> (бирок толук Баштоо менюсу эмес), жүктөлүү (boot) параметрлери жакшыртылды жана көптөгөн интерфейстик каталар оңдолду.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2015</div>
+            <div><div class="version-name">Windows 10</div><div class="version-desc">Metro жана классикалык иш үстөлүн айкалыштырган толук кандуу Баштоо менюсу кайтарылды. "Windows катары кызмат" (Windows as a Service) моделин киргизип, туруктуу жаңылоолорду сунуштады.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2021</div>
+            <div><div class="version-name">Windows 11</div><div class="version-desc">Жаңыланган, борборлоштурулган Баштоо менюсу менен заманбап дизайн (Fluent Design), кагылышуу (Snap Layouts), Android колдонмолоруна колдоо жана жогорулатылган коопсуздук талаптары (TPM 2.0) менен чыкты.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ macOS ============ -->
+    <div class="os-block" id="macos">
+      <div class="os-header-card">
+        <div class="icon-badge"><i class="fa-brands fa-apple"></i></div>
+        <div>
+          <h2>Apple macOS</h2>
+          <div class="meta">Түзүүчүлөр: Стив Джобс жана Стив Возняк (Apple) · Биринчи версия: System 1 (1984)</div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="item"><div class="label">Негизделген жылы</div><div class="value">1984</div></div>
+        <div class="item"><div class="label">Иштеп чыгуучу</div><div class="value">Apple Inc.</div></div>
+        <div class="item"><div class="label">Учурдагы версия</div><div class="value">macOS Sequoia</div></div>
+        <div class="item"><div class="label">Ядро</div><div class="value">Darwin (Unix-негиздүү)</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3><i class="fa-solid fa-book-open"></i> Жаралуу тарыхы жана маңызы</h3>
+        <p><strong>1984-жылы</strong> Apple компаниясынын негиздөөчүлөрү <strong>Стив Джобс</strong> жана <strong>Стив Возняк</strong> Macintosh компьютери менен бирге <strong>System 1</strong> — дүйнөдөгү коммерциялык жактан ийгиликтүү болгон биринчи толук графикалык операциондук системаны тааныштырышты. Ал терезелер, сүрөтчөлөр (иконкалар), менюлар жана чычкан аркылуу башкарууну массалык колдонуучуга биринчилерден болуп жеткиликтүү кылды.</p>
+        <p>2001-жылы Apple компаниясы түп-тамырынан жаңы, <strong>Unix-негиздүү Darwin ядросуна</strong> курулган <strong>Mac OS X</strong>ти чыгарды — бул системанын архитектурасын толугу менен өзгөрткөн революциялык кадам болду жана азыркы macOS'тун негизин түздү.</p>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-timeline"></i> Толук версиялык хронология</h3>
+        <div class="version-list">
+          <div class="version-item">
+            <div class="version-year">1984–1997</div>
+            <div><div class="version-name">System 1 – Mac OS 7</div><div class="version-desc">Классикалык Mac OS'тун алгачкы этабы. System 1 биринчи GUI'ни тааныштырса, System 7 (1991) көп милдеттүүлүктү жана виртуалдык эс тутумду киргизди.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1997</div>
+            <div><div class="version-name">Mac OS 8</div><div class="version-desc">Жаңыланган интерфейс жана көп платформалуу файлдык система жакшыртуулары менен чыккан.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1999</div>
+            <div><div class="version-name">Mac OS 9</div><div class="version-desc">Классикалык архитектурадагы акыркы негизги версия — заманбап коопсуздук жана эстутум коргоо жетишпегендиктен, Unix-негиздүү жаңы системага өтүү зарылчылыгы жаралды.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2001</div>
+            <div><div class="version-name">Mac OS X 10.0 "Cheetah" <span class="tag">Ири мезгил</span></div><div class="version-desc">Толук кандуу Unix-негиздүү (Darwin) архитектурага өтүү. Коопсуз эстутум башкаруу, туруктуулук жана заманбап көп процесстүүлүк алып келинди.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2001–2002</div>
+            <div><div class="version-name">10.1 Puma / 10.2 Jaguar</div><div class="version-desc">Ыкчамдык жана туруктуулук боюнча олуттуу жакшыртуулар, Jaguar версиясында Address Book жана iChat кошулду.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2003–2005</div>
+            <div><div class="version-name">10.3 Panther / 10.4 Tiger</div><div class="version-desc">Panther — Finder'ды жана Exposé мүмкүнчүлүгүн тааныштырды. Tiger — Spotlight издөө системасын жана 64-биттик колдоону алып келди.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2007–2009</div>
+            <div><div class="version-name">10.5 Leopard / 10.6 Snow Leopard</div><div class="version-desc">Leopard — Time Machine камдык көчүрмөлөө системасын тааныштырды. Snow Leopard — жаңы функцияларга көӊүл бурбастан, ыкчамдыкты жана туруктуулукту оптималдаштырууга багытталды.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2011–2012</div>
+            <div><div class="version-name">10.7 Lion / 10.8 Mountain Lion</div><div class="version-desc">Lion — iOS'тон илхамдангандай Launchpad жана толук экран режимин алып келди. Mountain Lion — iCloud менен тереӊ интеграцияны күчөттү.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2013–2015</div>
+            <div><div class="version-name">10.9 Mavericks / 10.10 Yosemite / 10.11 El Capitan</div><div class="version-desc">Mavericks — батарея энергиясын үнөмдөө технологияларын тааныштырды. Yosemite — тегиз (flat) дизайнга өттү. El Capitan — туруктуулукка жана ыкчамдыкка басым жасады.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2016–2018</div>
+            <div><div class="version-name">10.12 Sierra / 10.13 High Sierra / 10.14 Mojave</div><div class="version-desc">Sierra — Siri жардамчысын десктопко алып келди. High Sierra — APFS файлдык системасына өттү. Mojave — Караӊгы режимди (Dark Mode) тааныштырды.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2019–2020</div>
+            <div><div class="version-name">10.15 Catalina / 11 Big Sur</div><div class="version-desc">Catalina — iTunes'ту бөлүп, 32-биттик колдонмолорго колдоону токтотту. Big Sur — версиялоону 11'ге өзгөртүп, Apple Silicon (M1) чиптерине өтүүнү баштады жана дизайнды кайрадан карап чыкты.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2021–2023</div>
+            <div><div class="version-name">Monterey / Ventura / Sonoma</div><div class="version-desc">Universal Control, Stage Manager жана Widgets сыяктуу функциялар менен экоситемалык интеграцияны тереӊдетти.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2024</div>
+            <div><div class="version-name">Sequoia</div><div class="version-desc">iPhone Mirroring жана Apple Intelligence жасалма интеллект функциялары менен экоситеманы дагы да тереӊдетти.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LINUX ============ -->
+    <div class="os-block" id="linux">
+      <div class="os-header-card">
+        <div class="icon-badge"><i class="fa-brands fa-linux"></i></div>
+        <div>
+          <h2>Linux</h2>
+          <div class="meta">Түзүүчүсү: Линус Торвальдс · Биринчи версия: Linux ядросу 0.01 (1991)</div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="item"><div class="label">Негизделген жылы</div><div class="value">1991</div></div>
+        <div class="item"><div class="label">Түзүүчү</div><div class="value">Линус Торвальдс</div></div>
+        <div class="item"><div class="label">Лицензия</div><div class="value">GNU GPL (ачык код)</div></div>
+        <div class="item"><div class="label">Дистрибутивдер</div><div class="value">Миӊдеген</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3><i class="fa-solid fa-book-open"></i> Жаралуу тарыхы жана философиясы</h3>
+        <p><strong>1991-жылы</strong> Финляндиялык студент <strong>Линус Торвальдс</strong> өзүнүн жеке долбоору катары UNIX'ке окшош, бирок толугу менен эркин жана ачык баштапкы коддуу <strong>Linux ядросун</strong> (алгачкы версиясы 0.01) иштеп чыгууну баштаган. Ал бул кодду интернет аркылуу дүйнө жүзүндөгү программисттерге ачык жарыялап, аны биргелешип өркүндөтүүгө чакырган.</p>
+        <p>Linux ядросу <strong>GNU долбоорунун</strong> (Ричард Столлман, 1983) курамдары менен айкалышып, <strong>GNU/Linux</strong> толук операциондук системасын түзгөн. <strong>Ачык баштапкы код (open-source)</strong> философиясынын негизинде ар ким Linux'тун баштапкы кодун көрө алат, өзгөртө алат жана кайрадан тарата алат — бул принцип аны программалык камсыздоо тарыхындагы эӊ таасирдүү кыймылдардын бирине айландырды.</p>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-timeline"></i> Негизги дистрибутивдер жана тармактардын өнүгүшү</h3>
+        <div class="version-list">
+          <div class="version-item">
+            <div class="version-year">1991</div>
+            <div><div class="version-name">Linux ядросу 0.01</div><div class="version-desc">Торвальдстун comp.os.minix форумуна жарыялаган алгачкы, өтө жөнөкөй жана чектелген функционалдуулуктагы ядро.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1993</div>
+            <div><div class="version-name">Slackware жана Debian</div><div class="version-desc">Slackware — эӊ эски сакталып калган дистрибутивдердин бири. Debian — коомчулук тарабынан башкарылган, катуу сапат стандарттарына ээ дистрибутив катары негизделген.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1994</div>
+            <div><div class="version-name">Red Hat Linux</div><div class="version-desc">Корпоративдик секторго багытталган, RPM пакет менеджерин тааныштырган дистрибутив — кийин Red Hat Enterprise Linux (RHEL) жана Fedora'га бөлүнгөн.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">1994</div>
+            <div><div class="version-name">SUSE</div><div class="version-desc">Германияда негизделген, Европада кеӊири колдонулган корпоративдик жана десктоп дистрибутиви.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2002</div>
+            <div><div class="version-name">Arch Linux</div><div class="version-desc">Минималисттик, колдонуучу тарабынан толук көзөмөлдөнгөн, "rolling release" (тынымсыз жаӊыртылуучу) модели менен иштеген дистрибутив.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2004</div>
+            <div><div class="version-name">Ubuntu <span class="tag">Ири мезгил</span></div><div class="version-desc">Canonical компаниясы тарабынан Debian негизинде түзүлгөн, жаӊы баштоочулар үчүн эӊ жеӊил жана ыӊгайлуу дистрибутив катары дүйнө жүзүндө Linux'тун популярдуулугун кескин жогорулатты.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2003 (иштеп чыгуу) / 2006</div>
+            <div><div class="version-name">Linux Mint</div><div class="version-desc">Ubuntu негизинде түзүлгөн, дароо колдонууга даяр мультимедиа кодектери жана салттуу иш үстөл интерфейси менен белгилүү дистрибутив.</div></div>
+          </div>
+          <div class="version-item">
+            <div class="version-year">2003</div>
+            <div><div class="version-name">Fedora</div><div class="version-desc">Red Hat тарабынан колдоого алынган, эӊ жаӊы технологияларды биринчилерден болуп сунуштаган коомчулук дистрибутиви.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ANDROID ============ -->
+    <div class="os-block" id="android">
+      <div class="os-header-card">
+        <div class="icon-badge"><i class="fa-brands fa-android"></i></div>
+        <div>
+          <h2>Android</h2>
+          <div class="meta">Түзүүчүлөр: Android Inc. (Энди Рубин) → Google · Биринчи версия: Android 1.0 "Apple Pie" (2008)</div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="item"><div class="label">Негизделген жылы</div><div class="value">2003 / 2008</div></div>
+        <div class="item"><div class="label">Ээси</div><div class="value">Google</div></div>
+        <div class="item"><div class="label">Учурдагы версия</div><div class="value">Android 15</div></div>
+        <div class="item"><div class="label">Ядро</div><div class="value">Linux-негиздүү</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3><i class="fa-solid fa-book-open"></i> Жаралуу тарыхы жана маӊызы</h3>
+        <p><strong>Android Inc.</strong> компаниясы <strong>Энди Рубин</strong> тарабынан 2003-жылы негизделген жана 2005-жылы <strong>Google</strong> компаниясы тарабынан сатылып алынган. Linux ядросунун негизинде курулган Android алгач санарип камералар үчүн ОС катары ойлонулган, бирок кийин смартфондорго багытталды.</p>
+        <p>Биринчи коммерциялык версия — <strong>Android 1.0 "Apple Pie"</strong> — <strong>2008-жылы</strong> HTC Dream (T-Mobile G1) түзмөгүндө чыккан. Android'дин ачык баштапкы коду (AOSP) аны дүйнөдөгү эӊ кеӊири таралган мобилдик ОСко айландырды.</p>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-timeline"></i> Толук версиялык хронология (тамак-аш кодулу боюнча)</h3>
+        <div class="version-list">
+          <div class="version-item"><div class="version-year">2008</div><div><div class="version-name">1.0 Apple Pie</div><div class="version-desc">Биринчи коммерциялык чыгарылыш, HTC Dream түзмөгүндө.</div></div></div>
+          <div class="version-item"><div class="version-year">2009</div><div><div class="version-name">1.1 Banana Bread / 1.5 Cupcake</div><div class="version-desc">Cupcake — экрандагы виртуалдык баскычтопту жана видео жаздырууну тааныштырды. Тамак-аш аттары менен коддоо салты ушул жерден башталды.</div></div></div>
+          <div class="version-item"><div class="version-year">2009</div><div><div class="version-name">1.6 Donut</div><div class="version-desc">Ар кандай экран өлчөмдөрүнө жана резолюцияларга колдоону кеӊейтти.</div></div></div>
+          <div class="version-item"><div class="version-year">2009–2010</div><div><div class="version-name">2.0/2.1 Eclair</div><div class="version-desc">Google Maps Navigation жана көп тексттик киргизүү мүмкүнчүлүктөрү кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2010</div><div><div class="version-name">2.2 Froyo</div><div class="version-desc">Ыкчамдыкты жогорулаткан JIT компиляциясы жана Wi-Fi hotspot функциясы кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2010</div><div><div class="version-name">2.3 Gingerbread</div><div class="version-desc">Жаӊыртылган интерфейс дизайну жана NFC колдоосу тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2011</div><div><div class="version-name">3.0 Honeycomb</div><div class="version-desc">Атайын планшеттер үчүн иштелип чыккан алгачкы жана жападан жалгыз Android версиясы.</div></div></div>
+          <div class="version-item"><div class="version-year">2011</div><div><div class="version-name">4.0 Ice Cream Sandwich</div><div class="version-desc">Смартфон жана планшет интерфейстерин бир бирдиктүү дизайнга (Holo) бириктирди.</div></div></div>
+          <div class="version-item"><div class="version-year">2012–2013</div><div><div class="version-name">4.1/4.2/4.3 Jelly Bean</div><div class="version-desc">Google Now, жакшыртылган билдирүүлөр жана Project Butter аркылуу интерфейстин тегиздиги жогорулатылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2013</div><div><div class="version-name">4.4 KitKat</div><div class="version-desc">Аз ресурстуу түзмөктөрдө да жакшы иштеши үчүн оптималдаштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2014–2015</div><div><div class="version-name">5.0/5.1 Lollipop <span class="tag">Ири мезгил</span></div><div class="version-desc">Material Design деп аталган толугу менен жаӊы визуалдык тил тааныштырылды — Android'дин дизайн тарыхындагы эӊ чоӊ өзгөрүү.</div></div></div>
+          <div class="version-item"><div class="version-year">2015</div><div><div class="version-name">6.0 Marshmallow</div><div class="version-desc">Колдонмолор үчүн иштин учурундагы уруксаттар (runtime permissions) системасы киргизилди.</div></div></div>
+          <div class="version-item"><div class="version-year">2016</div><div><div class="version-name">7.0/7.1 Nougat</div><div class="version-desc">Экранды бөлүп көрсөтүү (split-screen) режими жана жакшыртылган билдирүүлөр кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2017</div><div><div class="version-name">8.0/8.1 Oreo</div><div class="version-desc">Picture-in-Picture режими жана иштин фондогу чектөөлөрү аркылуу батареяны үнөмдөө жакшыртылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2018</div><div><div class="version-name">9.0 Pie</div><div class="version-desc">Жасалма интеллект негизиндеги батарея башкаруусу (Adaptive Battery) жана жаӊы гест-негиздүү навигация тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2019–2025</div><div><div class="version-name">Android 10 – 15</div><div class="version-desc">Тамак-аш аттарынан баш тартылып, номерлик аталышка өттү. Караӊгы режим (10), 5G жана бүктөлмө экрандарга колдоо (11–12), Material You динамикалык теманы (12), купуялыкты жана коопсуздукту күчөткөн жаӊы чектөөлөр (13–15) кошулду.</div></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3><i class="fa-solid fa-code-branch"></i> Кастомдоштурулган прошивкалар: CyanogenMod → LineageOS</h3>
+        <p><strong>CyanogenMod</strong> — Android Open Source Project (AOSP) негизинде түзүлгөн, кошумча функциялар жана терен тескөө мүмкүнчүлүктөрү менен белгилүү болгон эӊ популярдуу кастом прошивка. Ал 2016-жылы коммерциялык жактан жабылганда, анын иштеп чыгуучулары топтому кодду улантып, <strong>LineageOS</strong> долбоорун негиздешти — ал бүгүнкү күндө дагы эле активдүү өнүгүп, эски же расмий колдоосу токтотулган түзмөктөргө жаӊы Android версияларын алып келүүчү негизги коомчулук долбоорлорунун бири болуп саналат.</p>
+      </div>
+    </div>
+
+    <!-- ============ iOS ============ -->
+    <div class="os-block" id="ios">
+      <div class="os-header-card">
+        <div class="icon-badge"><i class="fa-brands fa-app-store-ios"></i></div>
+        <div>
+          <h2>Apple iOS</h2>
+          <div class="meta">Түзүүчүсү: Стив Джобс (Apple) · Биринчи версия: iPhone OS 1 (2007)</div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="item"><div class="label">Негизделген жылы</div><div class="value">2007</div></div>
+        <div class="item"><div class="label">Иштеп чыгуучу</div><div class="value">Apple Inc.</div></div>
+        <div class="item"><div class="label">Учурдагы версия</div><div class="value">iOS 18</div></div>
+        <div class="item"><div class="label">Негиз</div><div class="value">Darwin (macOS менен туугандаш)</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3><i class="fa-solid fa-book-open"></i> Жаралуу тарыхы жана маӊызы</h3>
+        <p><strong>2007-жылы</strong> Apple компаниясынын жетекчиси <strong>Стив Джобс</strong> биринчи iPhone менен бирге алгач жөнөкөй <strong>"iPhone OS 1"</strong> деп аталган операциялык системаны тааныштырган. Ал macOS'тун Darwin ядросунун негизинде курулуп, сенсордук экранга ылайыкташтырылган толугу менен жаӊы, мультитач-негиздүү колдонуучу интерфейсин алып келген.</p>
+        <p>iOS смартфон индустриясында мурда болуп көрбөгөндөй интуитивдүү жана заманбап колдонуучу тажрыйбасын калыптандырган, ал эми App Store'дун ачылышы мобилдик колдонмолор рыногунун негизин түптөгөн.</p>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-timeline"></i> Толук версиялык хронология</h3>
+        <div class="version-list">
+          <div class="version-item"><div class="version-year">2007</div><div><div class="version-name">iPhone OS 1</div><div class="version-desc">Биринчи iPhone менен чыккан, App Store'су жок алгачкы версия.</div></div></div>
+          <div class="version-item"><div class="version-year">2008</div><div><div class="version-name">iPhone OS 2 <span class="tag">Ири мезгил</span></div><div class="version-desc"><strong>App Store</strong> ачылды — үчүнчү тараптын иштеп чыгуучуларына колдонмо жаратуу жана таратуу мүмкүнчүлүгүн берип, мобилдик экономиканын жаӊы доорун баштады.</div></div></div>
+          <div class="version-item"><div class="version-year">2009</div><div><div class="version-name">iPhone OS 3</div><div class="version-desc">Copy-paste функциясы, MMS колдоосу жана Spotlight издөөсү кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2010</div><div><div class="version-name">iOS 4 <span class="tag">Ири мезгил</span></div><div class="version-desc">"iPhone OS" аталышы "iOS"ко өзгөртүлдү. Көп милдеттүүлүк (multitasking) жана FaceTime тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2011</div><div><div class="version-name">iOS 5</div><div class="version-desc"><strong>Siri</strong> үн жардамчысы жана <strong>iCloud</strong> синхрондоштуруу кызматы биринчи жолу тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2012</div><div><div class="version-name">iOS 6</div><div class="version-desc">Apple Maps өз алдынча картография кызматы катары Google Maps'тин ордуна киргизилди.</div></div></div>
+          <div class="version-item"><div class="version-year">2013</div><div><div class="version-name">iOS 7 <span class="tag">Ири мезгил</span></div><div class="version-desc"><strong>Джони Айв</strong> жетектеген команданын кол тамгасы астында толугу менен жаӊы, кардиналдуу <strong>тегиз (flat) дизайн</strong> философиясы тааныштырылды — көлөкөлөр жана реалисттик текстуралар алынып, минималисттик, тунук интерфейске өтүлдү.</div></div></div>
+          <div class="version-item"><div class="version-year">2014</div><div><div class="version-name">iOS 8</div><div class="version-desc">HealthKit жана HomeKit фреймворктору, ошондой эле үчүнчү тараптын баскычтопторуна колдоо кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2015</div><div><div class="version-name">iOS 9</div><div class="version-desc">Экранды эки колдонмо менен бөлүп көрсөтүү (Split View) жана жасалма интеллект негизиндеги сунуштар тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2016</div><div><div class="version-name">iOS 10</div><div class="version-desc">Кулпуланган экран виджеттери жана iMessage'дын кеӊейтилген мүмкүнчүлүктөрү менен жаӊыртылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2017</div><div><div class="version-name">iOS 11</div><div class="version-desc">iPad үчүн атайын Dock жана Files колдонмосу менен планшеттик мүмкүнчүлүктөр кеӊейтилди.</div></div></div>
+          <div class="version-item"><div class="version-year">2018</div><div><div class="version-name">iOS 12</div><div class="version-desc">Ыкчамдыкка басым жасалды, Screen Time (экран убактысын көзөмөлдөө) функциясы кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2019</div><div><div class="version-name">iOS 13 <span class="tag">Ири мезгил</span></div><div class="version-desc"><strong>Караӊгы режим (Dark Mode)</strong> биринчи жолу системалык деӊгээлде тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2020</div><div><div class="version-name">iOS 14 <span class="tag">Ири мезгил</span></div><div class="version-desc">Башкы экранга <strong>виджеттерди</strong> жайгаштыруу жана App Library мүмкүнчүлүгү тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2021</div><div><div class="version-name">iOS 15</div><div class="version-desc">Focus режимдери жана FaceTime'дын SharePlay функциясы кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2022</div><div><div class="version-name">iOS 16</div><div class="version-desc">Кулпуланган экранды толугу менен ыӊгайлаштыруу мүмкүнчүлүгү жана Live Activities тааныштырылды.</div></div></div>
+          <div class="version-item"><div class="version-year">2023</div><div><div class="version-name">iOS 17</div><div class="version-desc">StandBy режими жана NameDrop аркылуу байланыш маалыматын алмашуу функциясы кошулду.</div></div></div>
+          <div class="version-item"><div class="version-year">2024</div><div><div class="version-name">iOS 18</div><div class="version-desc">Башкы экранды тереӊ өзгөртүү мүмкүнчүлүгү жана Apple Intelligence жасалма интеллект функциялары интеграцияланды.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ OTHERS ============ -->
+    <div class="os-block" id="others">
+      <div class="os-header-card">
+        <div class="icon-badge"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <h2>Башка маанилүү жана тарыхый операциялык системалар</h2>
+          <div class="meta">Индустрияга чечүүчү таасир эткен, бирок азыр колдонулбаган же өзгөчө жол менен өнүккөн системалар</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:22px;">
+        <div class="card">
+          <h3><i class="fa-solid fa-mobile-screen-button"></i> Symbian OS</h3>
+          <p><strong>Symbian</strong> консорциуму (негизги катышуучулары — <strong>Nokia</strong>, Ericsson, Sony Ericsson, Motorola жана Psion) тарабынан иштелип чыккан операциялык система <strong>2000-жылдардын</strong> башында "кнопкалуу смартфондор" доорунда рыноктун абсолюттук лидери болгон.</p>
+          <p>Nokia'нын <strong>Series 60 (S60)</strong> интерфейси Symbian'дын негизинде курулуп, миллиондогон Nokia түзмөктөрүндө колдонулган — ал жерде e-mail, тармактык серфинг жана үчүнчү тараптын колдонмолорун иштетүү мүмкүнчүлүгү биринчилерден болуп массалык колдонуучуга жеткиликтүү болгон.</p>
+          <p>Бирок 2007-жылдан кийин <strong>iOS</strong> жана андан кийин <strong>Android</strong>дин пайда болушу менен Symbian'дын эски, татаал жана сенсордук экрандарга начар ылайыкташтырылган архитектурасы рынокто атаандаша албай калды. Nokia 2011-жылы Windows Phone'го өтүүнү тандап, Symbian акырындык менен колдонуудан толугу менен чыгып калды.</p>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-brands fa-windows"></i> Windows Mobile / Windows Phone</h3>
+          <p>Microsoft компаниясы мобилдик рынокто орун алуу үчүн бир нече аракет жасаган. <strong>Windows Mobile 2003</strong>тен башталган алгачкы этап — Pocket PC жана бизнес-колдонуучуларга багытталган, стилус менен башкарылуучу, десктоптук Windows'ко окшош интерфейси менен белгилүү болгон.</p>
+          <p>2010-жылы Microsoft толугу менен жаӊы, <strong>плиткалар (Live Tiles)</strong> негизиндеги <strong>Windows Phone 7</strong> платформасын чыгарган — ал Metro дизайн тилине курулган, өзгөчө жана заманбап интерфейс менен сын-пикирлерди алган. Кийин Windows Phone 8 жана акырында <strong>Windows 10 Mobile</strong> чыгарылган.</p>
+          <p>Бирок колдонмолор экосистемасынын жетишсиздиги ("app gap" көйгөйү) жана iOS/Android'дин күчтүү үстөмдүгү себептүү, Microsoft 2017-жылы платформанын активдүү өнүктүрүүсүн токтоткон жана расмий түрдө долбоорду жапкан.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-atom"></i> HarmonyOS</h3>
+        <p><strong>HarmonyOS</strong> — <strong>Huawei</strong> компаниясы тарабынан <strong>2019-жылы</strong> тааныштырылган операциондук система. Анын жаралышынын негизги себеби — АКШнын Huawei'ге карата киргизген соода санкциялары жана мунун натыйжасында Google'дун мобилдик кызматтарына (Google Mobile Services) жетүү мүмкүнчүлүгүнүн бөгөттөлүшү болгон.</p>
+        <p>Алгачкы HarmonyOS версиялары Android Open Source Project (AOSP) коду менен айрым шайкештикти сактаган болучу, бирок Huawei бул көз карандылыктан толугу менен арылууну максат кылган. Натыйжада, <strong>HarmonyOS NEXT</strong> (2024) чыгарылышы менен система Android коду менен эч кандай байланышы жок, толугу менен өз алдынча микроядролук архитектурага негизделген экосистемага айланды.</p>
+        <p>HarmonyOS учурда смартфондордон тышкары планшеттерди, саат-түзмөктөрдү, автомобилдик системаларды жана Интернет буюмдар (IoT) экосистемасын бириктирген "бир системада — бардык түзмөктөр" деген стратегиялык концепцияны ишке ашырууда.</p>
+      </div>
+    </div>
+
+    </main>
+  </div>
+</section>
+
+<!-- ============ SECTION 5: COMPARISON ============ -->
+<section class="alt" id="sec5">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">04 — Салыштырма талдоо</span>
+      <h2>Ар бир ОСтун артыкчылыктары жана кемчиликтери</h2>
+      <p>Беш негизги операциялык системанын күчтүү жана алсыз жактарын салыштырмалуу карап чыгуу колдонуучуга туура тандоо жасоого жардам берет.</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:22px;">
+      <div class="card">
+        <h3><i class="fa-brands fa-windows"></i> Windows</h3>
+        <div class="proscons">
+          <div class="box pros"><h4><i class="fa-solid fa-circle-check"></i> Артыкчылыктары</h4>
+            <ul>
+              <li>Оюндар жана иш программалары үчүн эӊ кеӊ шайкештик</li>
+              <li>Ар кандай аппараттык өндүрүүчүлөр менен кеӊ үйлөшүмдүүлүк</li>
+              <li>Тааныш жана эволюцияланган интерфейс</li>
+            </ul>
+          </div>
+          <div class="box cons"><h4><i class="fa-solid fa-circle-xmark"></i> Кемчиликтери</h4>
+            <ul>
+              <li>Вирустарга жана зыяндуу программаларга көбүрөөк дуушар</li>
+              <li>Тынымсыз жаӊыртуулар жана системалык "оордоп кетүү"</li>
+              <li>Лицензиялык чыгымдар</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-brands fa-apple"></i> macOS</h3>
+        <div class="proscons">
+          <div class="box pros"><h4><i class="fa-solid fa-circle-check"></i> Артыкчылыктары</h4>
+            <ul>
+              <li>Apple экосистемасы менен тыгыз интеграция</li>
+              <li>Жогорку туруктуулук жана оптималдаштырылган иштөө</li>
+              <li>Дизайн жана видео-монтаж чөйрөсүндө лидер</li>
+            </ul>
+          </div>
+          <div class="box cons"><h4><i class="fa-solid fa-circle-xmark"></i> Кемчиликтери</h4>
+            <ul>
+              <li>Жабык экосистема, аппараттык тандоо чектелген</li>
+              <li>Жогорку баа</li>
+              <li>Оюндар үчүн чектелген колдоо</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:22px;">
+      <div class="card">
+        <h3><i class="fa-brands fa-linux"></i> Linux</h3>
+        <div class="proscons" style="grid-template-columns:1fr;">
+          <div class="box pros"><h4><i class="fa-solid fa-circle-check"></i> Артыкчылыктары</h4>
+            <ul><li>Толугу менен акысыз жана ачык код</li><li>Жогорку коопсуздук жана ыӊгайлаштыруу</li></ul>
+          </div>
+          <div class="box cons"><h4><i class="fa-solid fa-circle-xmark"></i> Кемчиликтери</h4>
+            <ul><li>Жаӊы баштоочулар үчүн татаал</li><li>Коммерциялык колдонмолордун жетишсиздиги</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><i class="fa-brands fa-app-store-ios"></i> iOS</h3>
+        <div class="proscons" style="grid-template-columns:1fr;">
+          <div class="box pros"><h4><i class="fa-solid fa-circle-check"></i> Артыкчылыктары</h4>
+            <ul><li>Жогорку коопсуздук жана купуялык</li><li>Тегиз жана туруктуу иштөө</li></ul>
+          </div>
+          <div class="box cons"><h4><i class="fa-solid fa-circle-xmark"></i> Кемчиликтери</h4>
+            <ul><li>Жабык экосистема, чектелген ыӊгайлаштыруу</li><li>Жогорку баа</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><i class="fa-brands fa-android"></i> Android</h3>
+        <div class="proscons" style="grid-template-columns:1fr;">
+          <div class="box pros"><h4><i class="fa-solid fa-circle-check"></i> Артыкчылыктары</h4>
+            <ul><li>Кеӊ ыӊгайлаштыруу мүмкүнчүлүгү</li><li>Ар кандай баада түзмөктөрдүн көп түрдүүлүгү</li></ul>
+          </div>
+          <div class="box cons"><h4><i class="fa-solid fa-circle-xmark"></i> Кемчиликтери</h4>
+            <ul><li>Фрагментация — өндүрүүчүлөр арасында айырма</li><li>Жаӊыртуулардын кечигиши</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+    <table class="compare">
+      <thead>
+        <tr><th>ОС</th><th>Негизги күчү</th><th>Негизги алсыздыгы</th><th>Идеалдуу колдонуучу</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="os-name"><i class="fa-brands fa-windows"></i>Windows</td><td>Кеӊ шайкештик жана оюндар</td><td>Коопсуздук тобокелдиктери</td><td>Оюнчулар, кеӊсе кызматкерлери</td></tr>
+        <tr><td class="os-name"><i class="fa-brands fa-apple"></i>macOS</td><td>Экосистема жана туруктуулук</td><td>Жогорку баа, жабыктык</td><td>Дизайнерлер, чыгармачыл адистер</td></tr>
+        <tr><td class="os-name"><i class="fa-brands fa-linux"></i>Linux</td><td>Эркиндик жана коопсуздук</td><td>Татаал үйрөнүү ийри сызыгы</td><td>Иштеп чыгуучулар, сервер администраторлору</td></tr>
+        <tr><td class="os-name"><i class="fa-brands fa-app-store-ios"></i>iOS</td><td>Купуялык жана тегиздик</td><td>Ыӊгайлаштыруунун чектелиши</td><td>Apple экосистемасынын колдонуучулары</td></tr>
+        <tr><td class="os-name"><i class="fa-brands fa-android"></i>Android</td><td>Ачыктык жана баа диапазону</td><td>Фрагментация</td><td>Кеӊ массалык колдонуучулар</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GLOBAL TIMELINE ============ -->
+<section id="sec6">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">05 — Инфографика</span>
+      <h2>Толук хронологиялык таймлайн</h2>
+      <p>Операциондук системалардын тарыхындагы бардык маанилүү учурлар — 1956-жылдан баштап азыркы күнгө чейин.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1956</div><div class="tl-title">GM-NAA I/O</div>
+        <div class="tl-desc">General Motors жана North American Aviation тарабынан IBM 704 үчүн түзүлгөн дүйнөдөгү биринчи операциондук система — пакеттик иштетүүнү автоматташтырган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1961–1964</div><div class="tl-title">CTSS жана Multics</div>
+        <div class="tl-desc">MIT'де убакытты бөлүштүрүү (time-sharing) концепциясынын алгачкы ишке ашырылышы.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1969</div><div class="tl-title">UNIX</div>
+        <div class="tl-desc">Кен Томпсон жана Деннис Ритчи Bell Labs'та азыркы бардык ОСтордун философиясын аныктаган UNIX'ти жараткан.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1981</div><div class="tl-title">MS-DOS</div>
+        <div class="tl-desc">Microsoft компаниясы IBM PC үчүн текстик-командалык ОС чыгарган — ПК индустриясынын фундаменти болгон.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1984</div><div class="tl-title">Apple System 1 (Macintosh)</div>
+        <div class="tl-desc">Массалык колдонуучуга биринчи ийгиликтүү графикалык интерфейс жеткиликтүү болгон.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1985</div><div class="tl-title">Windows 1.0</div>
+        <div class="tl-desc">Microsoft'тун биринчи графикалык кабыгы чыккан.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1991</div><div class="tl-title">Linux ядросу</div>
+        <div class="tl-desc">Линус Торвальдс тарабынан ачык баштапкы коддуу Linux ядросу жарыяланган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">1995</div><div class="tl-title">Windows 95</div>
+        <div class="tl-desc">"Баштоо" баскычы жана тапшырмалар панели тааныштырылган — ПК рыногунун доминант чечими болгон.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2000-жж башы</div><div class="tl-title">Symbian'дын расцвети</div>
+        <div class="tl-desc">Nokia Series 60 менен Symbian кнопкалуу смартфондор рыногунда лидер болгон.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2001</div><div class="tl-title">Mac OS X жана Windows XP</div>
+        <div class="tl-desc">Apple Unix-негиздүү жаӊы архитектурага өткөн; Microsoft эӊ узак өмүр сүргөн Windows XP'ни чыгарган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2007</div><div class="tl-title">iPhone OS (iOS)</div>
+        <div class="tl-desc">Apple биринчи iPhone менен сенсордук-негиздүү мобилдик ОС доорун баштаган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2008</div><div class="tl-title">Android 1.0</div>
+        <div class="tl-desc">Google'дун Linux-негиздүү мобилдик операциялык системасынын биринчи коммерциялык версиясы чыккан.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2009</div><div class="tl-title">Windows 7</div>
+        <div class="tl-desc">Vista'нын кемчиликтерин оӊдоп, эӊ туруктуу жана популярдуу версиялардын бирине айланган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2010</div><div class="tl-title">Windows Phone 7</div>
+        <div class="tl-desc">Microsoft плиткалар негизиндеги жаӊы мобилдик платформасын тааныштырган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2012</div><div class="tl-title">Windows 8</div>
+        <div class="tl-desc">Metro интерфейси жана плиткалар тааныштырылган; "Баштоо" баскычы алынып салынган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2013</div><div class="tl-title">Windows 8.1</div>
+        <div class="tl-desc">"Баштоо" баскычы кайтарылып, интерфейстик каталар оӊдолгон.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2015</div><div class="tl-title">Windows 10</div>
+        <div class="tl-desc">"Windows катары кызмат" модели менен туруктуу жаӊыртуулар башталган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2017</div><div class="tl-title">Windows Phone'дун жабылышы</div>
+        <div class="tl-desc">Microsoft колдонмолор экосистемасынын жетишсиздигинен улам платформаны токтоткон.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2019</div><div class="tl-title">HarmonyOS</div>
+        <div class="tl-desc">Huawei АКШ санкцияларына жооп катары өз алдынча операциялык системасын тааныштырган.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2021</div><div class="tl-title">Windows 11</div>
+        <div class="tl-desc">Заманбап Fluent Design жана жогорулатылган коопсуздук талаптары менен чыккан.</div>
+      </div></div>
+
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-card">
+        <div class="tl-year">2024</div><div class="tl-title">HarmonyOS NEXT</div>
+        <div class="tl-desc">Android коду менен толугу менен байланышы үзүлгөн, өз алдынча экосистема катары чыккан.</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+
+<button id="backToTop"><i class="fa-solid fa-arrow-up"></i></button>
+
+<script>
+(function(){
+  var tabs = document.querySelectorAll('.os-tab');
+  var blocks = document.querySelectorAll('.os-block');
+  var sec3 = document.getElementById('sec3');
+
+  function activate(target){
+    tabs.forEach(function(t){
+      t.classList.toggle('active', t.getAttribute('data-target') === target);
+    });
+    blocks.forEach(function(b){
+      b.classList.toggle('visible', b.id === target);
+    });
+  }
+
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var target = tab.getAttribute('data-target');
+      activate(target);
+      var navHeight = document.querySelector('.os-nav').offsetHeight;
+      var top = sec3.getBoundingClientRect().top + window.pageYOffset - navHeight - 8;
+      window.scrollTo({top: top, behavior:'smooth'});
+    });
+  });
+
+  var backBtn = document.getElementById('backToTop');
+  window.addEventListener('scroll', function(){
+    if(window.pageYOffset > 500){
+      backBtn.style.display = 'flex';
+    } else {
+      backBtn.style.display = 'none';
+    }
+  });
+  backBtn.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+})();
+</script>
+
+</body>
+</html>
